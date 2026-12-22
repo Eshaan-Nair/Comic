@@ -74,9 +74,9 @@ window.COMIC = {};
 
   // the walk: 96 drawings make two steps (numbers 0 and 48 are the two poses he rests in), then 24 of him looking back over his shoulder.
   // GROUND: the lowest point of the foot on the ground, for each drawing. Sizes are those of the drawing sheet.
-  const GROUND = [1203,1210,1218,1227,1237,1247,1261,1276,1288,1293,1292,1286,1277,1265,1252,1235,1220,1203,1186,1167,1150,1132,1116,1116,1119,1123,1125,1128,1131,1135,1138,1141,1144,1147,1150,1154,1158,1161,1165,1169,1174,1178,1183,1187,1192,1196,1200,1201,1202,1207,1212,1218,1226,1237,1248,1262,1273,1276,1276,1272,1265,1256,1245,1231,1218,1204,1189,1172,1157,1141,1126,1111,1100,1103,1106,1110,1114,1117,1121,1124,1129,1133,1137,1141,1145,1150,1154,1160,1164,1169,1175,1180,1186,1192,1195,1198], FRAMES = 96, HALF = FRAMES / 2, LOOK = 24, HIP = 638, TALL_MAN = 1031, CROP = [20, 108, 1096, 1200], NECK = 890; // above NECK is all that changes when he turns his head
+  const GROUND = [1142,1145,1148,1151,1155,1158,1164,1170,1173,1173,1172,1170,1166,1162,1156,1148,1141,1134,1126,1117,1118,1118,1118,1120,1121,1122,1124,1125,1126,1128,1129,1130,1132,1133,1134,1135,1138,1138,1140,1141,1142,1143,1145,1146,1149,1150,1151,1152,1154,1155,1157,1160,1162,1165,1169,1173,1177,1178,1176,1174,1170,1166,1160,1154,1149,1141,1134,1128,1122,1116,1108,1103,1102,1102,1104,1106,1107,1109,1110,1112,1114,1115,1117,1118,1120,1122,1123,1125,1126,1129,1131,1133,1135,1137,1139,1141], FRAMES = 96, HALF = FRAMES / 2, LOOK = 24, HIP = 638, TALL_MAN = 1031, CROP = [20, 108, 1096, 1200], NECK = 890; // above NECK is all that changes when he turns his head
   // where each drawing of the slash sits on the same sheet: left, top, width, height
-  const BOX = [[30,158,900,1065],[30,158,900,1065],[30,158,900,1065],[30,158,900,1065],[30,158,900,1065],[30,158,900,1065],[25,158,905,1065],[30,163,900,1060],[40,168,895,1055],[35,163,905,1060],[25,163,905,1060],[15,-2,915,1225],[10,-147,920,1370],[10,-197,920,1420],[10,-182,920,1405],[20,-177,910,1400],[35,-132,1075,1355],[50,78,1300,1145],[60,153,1425,1070],[60,153,1425,1070],[65,158,1420,1065],[65,158,1085,1065],[65,158,970,1065],[60,158,1035,1065],[50,158,985,1065],[45,163,950,1060]];
+  const BOX = [[30,158,880,1000],[30,158,880,1000],[30,158,880,1000],[30,158,880,1000],[30,158,880,1000],[30,158,880,1000],[25,158,885,1000],[30,163,880,995],[40,168,895,990],[35,163,905,995],[25,163,885,995],[15,-2,895,1160],[10,-147,900,1305],[10,-197,900,1355],[10,-182,900,1340],[20,-177,890,1335],[35,-132,1075,1290],[50,78,1300,1080],[60,153,1425,1005],[60,153,1425,1005],[65,158,1420,1000],[65,158,1085,1000],[65,158,970,1005],[60,158,1035,1000],[50,158,985,1000],[45,163,950,995]];
   const art = {}, walk = [], turn = [], blade = []; let S, pose = null, playing = 0; // blade: the drawings of the slash; pose: the number of the one shown instead of the walk
 
   const E = 10; let full = 0; // E: how far the page runs past the screen on every side
@@ -139,17 +139,17 @@ window.COMIC = {};
   const RUSH = [[INK, PAPER, '#e01f2d'], ['#ff2fa8', '#c46bff', '#ffd35a'], [INK, '#e6ff2b', PAPER], [INK, '#ffd35a', '#e01f2d'], [INK, INK, INK]];
   const CROSS = [
     (c, q, z) => { // ink runs in from the edges, then drains away
-      const [x, y, W, H] = q.box, a = Math.sin(Math.PI * Math.min(1, z / .86)) ** 1.3, g = rng(41), L = Math.max(W, H); c.fillStyle = INK; c.beginPath();
+      const [x, y, W, H] = q.box, a = Math.sin(Math.PI * Math.min(1, z / .62)) ** 1.3, g = rng(41), L = Math.max(W, H); c.fillStyle = INK; c.beginPath();
       for (let j = 0; j < 30; j++) { const t = j / 30 * 4, k = Math.floor(t), f = t - k, X = x + W * [f, 1, 1 - f, 0][k], Y = y + H * [0, f, 1, 1 - f][k], r = L * (.05 + g() * .13) * a; c.moveTo(X + r, Y); c.arc(X, Y, r, 0, 7); // blots on the edge, drops thrown towards the middle
         for (let n = 0; n < 3; n++) { const u = (.15 + g() * .5) * a, X2 = lerp(X, x + W / 2, u) + (g() - .5) * W * .1, Y2 = lerp(Y, y + H / 2, u) + (g() - .5) * H * .1, e = L * (.003 + g() * .014) * a; c.moveTo(X2 + e, Y2); c.arc(X2, Y2, e, 0, 7); } } c.fill();
     },
     (c, q, z) => { // the power is out; the signs stutter, then the whole street comes on
-      const on = [[.1, 0], [.3, .82], [.35, .25], [.42, .78], [.46, .1], [.5, .6], [.53, .05], [.57, .34]], d = z < .1 ? z / .1 * .82 : (on.find(v => z < v[0]) || [0, 0])[1]; if (d <= 0) return; const [x, y, W, H] = q.box; c.fillStyle = `rgba(8,2,26,${d})`; c.fillRect(x - 9, y - 9, W + 18, H + 18);
-      if (z > .16) { const u = H * .3, X = x + W * .5, Y = y + H * .5; c.font = `${u}px ${FACE}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; for (const [b, col] of d > .5 ? [[.03, 'rgba(255,47,168,.35)']] : [[.2, 'rgba(255,47,168,.2)'], [.1, 'rgba(255,47,168,.4)'], [.035, '#ffc4ea']]) { c.lineWidth = u * b; c.strokeStyle = col; c.strokeText('夜', X, Y); } c.textAlign = 'start'; }
+      const on = [[.06, 0], [.16, .2], [.2, .04], [.25, .18], [.28, .02], [.32, .14], [.35, 0], [.39, .08]], d = z < .06 ? z / .06 * .2 : (on.find(v => z < v[0]) || [0, 0])[1]; if (d <= 0) return; const [x, y, W, H] = q.box; c.fillStyle = `rgba(8,2,26,${d})`; c.fillRect(x - 9, y - 9, W + 18, H + 18);
+      if (z > .1) { const u = H * .3, X = x + W * .5, Y = y + H * .5; c.font = `${u}px ${FACE}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; for (const [b, col] of d > .15 ? [[.03, 'rgba(255,47,168,.35)']] : [[.2, 'rgba(255,47,168,.2)'], [.1, 'rgba(255,47,168,.4)'], [.035, '#ffc4ea']]) { c.lineWidth = u * b; c.strokeStyle = col; c.strokeText('夜', X, Y); } c.textAlign = 'start'; }
     },
     null, // torn paper: see ripped() and scraps()
-    (c, q, z) => { // two doors stand shut, then part
-      const a = step(.02, .16, z) * (1 - step(.3, .86, z)); if (a <= 0) return; const [x, y, W, H] = q.box, X = x + W / 2, l = W / 2 + 4;
+    (c, q, z) => { // two doors swing in from the sides and part again; never quite shut, so the world behind them stays in sight
+      const a = .58 * Math.sin(Math.PI * Math.min(1, z / .66)); if (a <= .001) return; const [x, y, W, H] = q.box, X = x + W / 2, l = W / 2 + 4;
       for (const m of [-1, 1]) { c.save(); c.translate(X + m * l * (1 - a), y - 4); c.scale(m, 1); c.fillStyle = '#b3122a'; c.fillRect(0, 0, l, H + 8); c.fillStyle = '#7c0620'; for (let j = 1; j < 5; j++) c.fillRect(l * j / 5, 0, l * .02, H); c.fillStyle = INK; for (const v of [.14, .5, .86]) c.fillRect(0, H * v - H * .035, l, H * .07); c.fillRect(0, 0, l * .035, H + 8); c.fillStyle = '#ffd35a'; c.beginPath(); for (const v of [.14, .5, .86]) for (let j = 0; j < 5; j++) { const r = H * .016, u = l * (.1 + j * .2); c.moveTo(u + r, H * v); c.arc(u, H * v, r, 0, 7); } c.fill(); c.beginPath(); c.arc(0, H * .5, H * .15, -1.5708, 1.5708); c.fill(); c.lineWidth = H * .014; c.strokeStyle = INK; c.stroke(); c.restore(); }
     }
   ];
@@ -162,27 +162,31 @@ window.COMIC = {};
   // bits of the torn page, flying past
   function scraps(c, s, w, h, z) { const a = (z - .08) / .8; if (a <= 0 || a >= 1) return; const g = rng(313); for (let j = 0; j < 16; j++) { const an = g() * 6.283, d = (.12 + a * (.5 + g() * .9)) * w * .62, r = w * (.008 + g() * .022) * (.5 + a), t = g() * 6 + a * (g() - .5) * 9; c.setTransform(s, 0, 0, s, s * (w * .6 + Math.cos(an) * d + E), s * (h * .45 + Math.sin(an) * d * .7 + E)); c.rotate(t); c.beginPath(); for (let n = 0; n < 6; n++) c.lineTo(Math.cos(n * 1.047) * r * (.6 + g() * .7), Math.sin(n * 1.047) * r * (.5 + g() * .6)); c.closePath(); c.fillStyle = INK; c.lineWidth = 5; c.strokeStyle = INK; c.stroke(); c.fillStyle = ['#e6ff2b', PAPER, PAPER, '#e01f2d'][j % 4]; c.fill(); } }
 
+  // the page jolts under his foot. age: milliseconds since it landed
+  const world = $('#world'); let shaking = false;
+  function jolt(age) { if (age >= 420) { if (shaking) { world.style.transform = ''; shaking = false; } return; } shaking = true; const j = Math.exp(-age / 95) * Math.cos(age / 24) * Math.min(3.5, S.h * .005); world.style.transform = `translate(${j * .35}px,${j}px)`; }
+
   let busy = false; // while things move, keep the words as ready-made layers and draw a little faster; at rest, everything is drawn at full quality
-  // P: how deep into the comic, look: how far he has turned his head, age: milliseconds since his foot landed
-  function paint(P, still, rest, age = 1e9) {
+  // P: how deep into the comic, look: how far he has turned his head
+  function paint(P, still, rest) {
     if (busy !== !rest) { busy = !rest; home.classList.toggle('busy', busy); }
     const c = rest ? sharp : quick, cv = c.canvas, s = rest ? S.s : S.q, { w, h, print, doors } = S, i = Math.min(LAST, Math.floor(P + 1e-6)), z = Math.max(0, P - i), d = doors[i];
     // grow door i until its window is the screen
     const k = d ? Math.exp(z * Math.log(d.k)) : 1, t = d ? (1 - 1 / k) / (1 - 1 / d.k) : 0, M = { k, x: w / 2 - lerp(w / 2, d?.x, t) * k, y: h / 2 - lerp(h / 2, d?.y, t) * k }; if (!d) { M.x = M.y = 0; }
-    if (age < 420) { const j = Math.exp(-age / 95) * Math.cos(age / 24) * h * .02; M.y += j; M.x += j * .35; } // the page jolts under his foot
     const into = (M, d) => ({ k: M.k / d.k, x: M.x + M.k * (d.x - w / 2 / d.k), y: M.y + M.k * (d.y - h / 2 / d.k) }), use = M => c.setTransform(s * M.k, 0, 0, s * M.k, s * (M.x + E), s * (M.y + E)), cover = im => { const r = Math.max((w + 2 * E) / im.width, (h + 2 * E) / im.height) * 1.02, W = im.width * r, H = im.height * r, f = HEART[Object.keys(art).find(n => art[n] === im)]; return [Math.min(-E, Math.max(w + E - W, w / 2 - f * W)), (h - H) * .5, W, H]; };
     // the panel that holds page n + 1; its picture slides from sitting in the panel to filling the screen
+    // deep: how many panels inside it are drawn too. The page it leads to is always complete; only the third one, a few pixels wide, fades in
     const door = (M, n, o, deep) => {
       const q = doors[n]; if (!q) return; use(M); const C = cover(q.im), B = [(C[0] - M.x) / M.k, (C[1] - M.y) / M.k, C[2] / M.k, C[3] / M.k], N = into(M, q);
-      const fx = !still && n === i && z > .02 && z < .98; if (fx && n === 2) ripped(c, q, z, M.k);
+      const fx = !still && n === i && deep === 2 && z > .02 && z < .98; if (fx && n === 2) ripped(c, q, z, M.k);
       if (q.edge) { c.fillStyle = INK; c.fill(q.edge); } c.save(); c.clip(q.clip); c.drawImage(q.im, ...q.at.map((v, j) => lerp(v, B[j], o)));
-      if (deep && o > .02) { c.globalAlpha = Math.min(1, o * 1.6); door(N, n + 1, 0, false); c.globalAlpha = 1; use(M); }
+      if (deep) { const a = c.globalAlpha; if (deep === 1) c.globalAlpha = a * Math.min(1, z * 3); if (deep > 1 || z > .01) door(N, n + 1, 0, deep - 1); c.globalAlpha = a; use(M); }
       if (fx) CROSS[n]?.(c, q, z); c.restore(); c.fillStyle = PAPER; c.fill(q.frame, 'evenodd');
     };
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.fillStyle = INK; c.fillRect(0, 0, cv.width, cv.height); c.imageSmoothingQuality = busy ? 'low' : 'high'; const o = step(.08, .97, z);
     if (!i) {
-      use(M); c.drawImage(print, -E, -E, w + 2 * E, h + 2 * E); if (z > .001) { c.globalAlpha = step(0, .1, z); door(M, 0, o, true); c.globalAlpha = 1; }
-    } else { const im = doors[i - 1].im; use(M); c.drawImage(im, ...cover(im)); door(M, i, o, true); }
+      use(M); c.drawImage(print, -E, -E, w + 2 * E, h + 2 * E); if (z > .001) { c.globalAlpha = step(0, .1, z); door(M, 0, o, 2); c.globalAlpha = 1; } else { c.save(); c.clip(d.clip); door(into(M, d), 1, 0, 0); c.restore(); }
+    } else { const im = doors[i - 1].im; use(M); c.drawImage(im, ...cover(im)); door(M, i, o, 2); }
     if (i === 2 && !still) scraps(c, s, w, h, z); const rush = Math.sin(Math.PI * z) * (i === 1 ? 1 : .55); if (rush > .25 && !still) { c.setTransform(1, 0, 0, 1, 0, 0); const f = rng(1 + Math.floor(z * 14) * 97 + i * 11); for (let j = 0; j < 9; j++) { c.fillStyle = RUSH[i][j % 3]; c.globalAlpha = .75 * rush; c.fillRect(f() * w * .8 * s, f() * h * s, w * (.12 + f() * .4) * s, (1.5 + f() * f() * 9) * s); } c.globalAlpha = 1; }
 
     figure(P, look);
@@ -193,7 +197,7 @@ window.COMIC = {};
 
     // the words ride on their pages
     const ride = (el, M, a) => { const on = a > .01; el.style.visibility = on ? 'visible' : 'hidden'; if (on) { el.style.opacity = a; el.style.transform = `translate(${M.x}px,${M.y}px) scale(${M.k})`; } };
-    ride($('#pages'), M, i ? 0 : 1 - step(.12, .4, z)); sheets.forEach((el, j) => { j++; ride(el, j === i ? M : j === i + 1 ? into(M, d) : M, j === i ? 1 - step(.12, .42, z) : j === i + 1 ? step(.12, .5, z) : 0); });
+    ride($('#pages'), M, i ? 0 : 1 - step(.12, .4, z)); sheets.forEach((el, j) => { j++; ride(el, j === i ? M : j === i + 1 ? into(M, d) : M, j === i ? 1 - step(.12, .42, z) : j === i + 1 ? step(.06, .34, z) : 0); });
     const on = z > .8 ? i + 1 : z < .25 ? i : -1; if (on !== paint.on) { paint.on = on; if (on >= 0) home.dataset.world = on; sheets.forEach((e, j) => e.classList.toggle('on', j + 1 === on)); $('#pages').classList.toggle('on', !on); }
   }
 
@@ -250,7 +254,8 @@ window.COMIC = {};
   const want = () => depth(Math.min(scrollY / S.h, END)), scrollFor = i => scrollTo({ top: Math.ceil(stop(i) * S.h), behavior: 'instant' }), page = () => Math.round(jump ? jump.to : at), glide = u => .35 * u + .65 * u * u * (3 - 2 * u);
   // one move of the camera, start to finish, always in the same time however the reader scrolls
   // v: the speed he already has (steps per millisecond), carried into the move so nothing stops or jerks in between
-  const travel = (to, ms, v) => { aim = null; more = 0; nudged = false; jump = { from: at, to, ms, v }; scrollFor(to); wake(); };
+  const STEP = 1500; // milliseconds for one step: he is in no hurry
+  const travel = (to, ms, v) => { aim = null; nudged = false; jump = { from: at, to, ms, v }; scrollFor(to); wake(); };
   const finish = to => { const d = Math.abs(to - at), v = vel; let ms = 350 + 1000 * d; if (v * (to - at) > 0) ms = Math.min(ms, 2.4 * d / Math.abs(v)); travel(to, Math.max(220, ms), v); };
   const along = (j, u) => { const d = j.to - j.from; if (j.v == null) return lerp(j.from, j.to, glide(u)); const m = Math.min(3, Math.max(0, d ? j.v * j.ms / d : 0)); return j.from + d * (m * u * (1 - u) * (1 - u) + u * u * (3 - 2 * u) + .35 * u * u * (u - 1)); };
   // follow the hand: quick, but never with a jerk
@@ -259,43 +264,45 @@ window.COMIC = {};
     run = 0; const dt = now - last > 100 ? 8 : Math.max(1, now - last); last = now; let again = false;
     if (!moving) { at = Math.round(want()); look = at === LAST ? 1 : 0; paint(at, true, true); breathe(); $('#cue').style.opacity = at ? 0 : 1; return; }
     if (holding) { calm = true; paint(at, false, true); $('#cue').style.opacity = at ? 0 : 1; return; } // the walk is not in yet: the step starts the moment it is
-    if (jump) { const u = Math.min(1, (now - (jump.t0 ??= now)) / jump.ms); const was = at; at = along(jump, u); vel = (at - was) / dt; if (u === 1) { at = jump.to; const next = at + Math.sign(more); if (Math.abs(more) >= .5 && next >= 0 && next <= LAST) { need(next); travel(next, 1150, vel); } else { jump = null; vel = more = 0; } } again = true; }
+    if (jump) { const u = Math.min(1, (now - (jump.t0 ??= now)) / jump.ms); const was = at; at = along(jump, u); vel = (at - was) / dt; if (u === 1) { at = jump.to; jump = null; vel = 0; stood = now; if (touching && !held) { lock = Math.round(at); touching = false; } } again = true; }
     else { // the wheel, a finger or the scrollbar drags him along; let go, and he finishes the step, or steps back if he had hardly started
-      const d = aim ?? want(), idle = now - touched; if (follow(d, dt)) again = true;
+      const d = aim ?? (touching ? Math.min(base + 1, Math.max(base - 1, want())) : want()), idle = now - touched; if (follow(d, dt)) again = true; else if (touching && !held && at !== base && at === Math.round(at)) { lock = at; touching = nudged = false; stood = now; } // a fling brought him all the way: he stands here too
       if (aim != null) { // half way, or let go a good part of the way: he finishes the step. Hardly started: he steps back
-        const p = d - from, far = Math.abs(p); again = true; if (far >= .5 || far >= .2 && idle > 90) { spent = true; finish(from + Math.sign(p)); } else if (idle > 220) { if (far) finish(from); else aim = null; }
+        const p = d - from, far = Math.abs(p); again = true; if (far >= .5 || far >= .1 && idle > 90) { spent = true; finish(from + Math.sign(p)); } else if (idle > 220) { if (far) finish(from); else aim = null; }
       } else { const f = d % 1; if (f > .0005 && f < .9995) { again = true; if (!held && idle > 120) finish(dir > 0 ? (scrollY - stop(Math.floor(d)) * S.h > 40 ? Math.ceil(d) : Math.floor(d)) : (stop(Math.ceil(d)) * S.h - scrollY > 40 ? Math.floor(d) : Math.ceil(d))); }
         else if (nudged) { again = true; if (!held && idle > 120) { nudged = false; const off = scrollY - stop(Math.round(d)) * S.h, to = Math.round(d) + Math.sign(off); if (Math.abs(off) > 40 && to >= 0 && to <= LAST) finish(to); } } } // a short swipe that has not reached the next step yet still counts
     }
     const near = !jump && Math.abs(at - Math.round(at)) < .004; if (!near) flying = true; else if (flying) { flying = false; land = now; shout(at); const p = Math.round(at); need(p); if (location.hash !== (p ? '#' + slug(p) : '')) history.replaceState(null, '', p ? '#' + slug(p) : location.pathname); }
-    const quiet = near && at === Math.round(at) && now - land > 420; if (!quiet) again = again || near;
+    const landed = near && at === Math.round(at), age = landed ? now - land : 1e9; jolt(age); if (age < 420 || near && !landed) again = true;
     const goal = at > LAST - .001 && now - land > 300 ? 1 : 0, before = look; if (at > LAST - .001) again = again || facing && look < 1; look = goal && facing ? Math.min(1, look + dt / 950) : Math.max(0, look - dt / 160); if (look !== before) again = true;
-    if (!quiet) { calm = false; paint(at, false, false, now - land); $('#cue').style.opacity = Math.max(0, 1 - at * 5); } else if (!calm) { calm = true; paint(at, false, true); $('#cue').style.opacity = Math.max(0, 1 - at * 5); } else figure(at, look); // only he moves: leave the page alone
+    if (!landed) { calm = false; paint(at, false, false); $('#cue').style.opacity = Math.max(0, 1 - at * 5); } else if (!calm) { calm = true; paint(at, false, true); $('#cue').style.opacity = Math.max(0, 1 - at * 5); } else figure(at, look); // only he moves: leave the page alone
     if (again) wake();
   }
   const wake = () => { if (!run) run = requestAnimationFrame(tick); };
   function go(i, now) {
-    i = Math.min(LAST, Math.max(0, i)); need(i); const n = Math.abs(i - at); if (moving && !now && n && (i > at || n < 1.5)) travel(i, 1350 * Math.pow(n, .7)); else { jump = aim = null; vel = more = 0; at = i; flying = false; calm = false; if (i < LAST) look = 0; scrollFor(i); wake(); } // a long way back just turns the page
+    i = Math.min(LAST, Math.max(0, i)); need(i); const n = Math.abs(i - at); if (moving && !now && n && (i > at || n < 1.5)) travel(i, STEP * Math.pow(n, .7)); else { jump = aim = null; vel = 0; at = i; flying = false; calm = false; if (i < LAST) look = 0; scrollFor(i); wake(); } // a long way back just turns the page
     history.replaceState(null, '', i ? '#' + slug(i) : location.pathname); if (i) { const read = () => { if (jump) setTimeout(read, 80); else if (page() === i) sheets[i - 1].querySelector('h2').focus({ preventScroll: true }); }; setTimeout(read, jump ? jump.ms + 60 : 60); }
   }
   const swordOut = () => document.body.classList.contains('drawing'), cutting = () => swordOut() || document.body.classList.contains('cutting'); // drawing: his sword is out, the page is about to open
   // wheel and trackpad: one push, one step. What is left of a trackpad's glide is ignored.
-  let when = 0, peak = 0, low = 0, spent = false, aim = null, from = 0, vel = 0, more = 0, nudged = false; // more: scrolling done while he is still in a step, for the step after it
+  let when = 0, peak = 0, low = 0, spent = false, aim = null, from = 0, vel = 0, stood = -1e9, base = 0, nudged = false, lock = null, touching = false, still = 0; // still: when the page last scrolled by itself.
+  // stood: when he last finished a step. lock: a finger's fling may not carry him past this page
   addEventListener('wheel', e => {
     if (cutting() && !e.ctrlKey) return e.preventDefault();
     if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; e.preventDefault();
-    const d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? S.h : 1), a = Math.abs(d), gap = e.timeStamp - when, click = a >= 50 && (a % 100 === 0 || e.wheelDeltaY % 120 === 0), fresh = gap > 160 || click || low < peak * .5 && a > low * 2 + 10; when = e.timeStamp; if (fresh) peak = low = a; else { if (a > peak) peak = low = a; low = Math.min(low, a); } // fresh: a new push, not the dying glide of the last one
+    const d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? S.h : 1), a = Math.abs(d), gap = e.timeStamp - when, going = jump || performance.now() - stood < 180, click = a >= 50 && (a % 100 === 0 || e.wheelDeltaY % 120 === 0), fresh = gap > (spent ? 260 : 160) || low < peak * .5 && a > low * 2 + 10; when = e.timeStamp; if (fresh) peak = low = a; else { if (a > peak) peak = low = a; low = Math.min(low, a); } // fresh: a new push, not the dying glide of the last one
     if (!moving) { if (fresh) { const to = page() + Math.sign(d); if (to >= 0 && to <= LAST) go(to); } return; }
     // the page follows the scroll: about 700 pixels on a trackpad for one step, one click of a mouse wheel starts one
+    // while he is in a step nothing is saved up: he finishes it and stands, and only a new push (after a short pause) starts the next. A push the other way turns him round
+    if (going) { spent = true; if (jump && fresh && d * (jump.to - at) < 0) finish(d > 0 ? Math.ceil(at) : Math.floor(at)); return; }
     if (fresh) spent = false; else if (spent) return; const by = click ? Math.sign(d) * .3 : d / 700;
-    if (jump) { if (by * (jump.to - at) > 0) more += by; else if (fresh) finish(by > 0 ? Math.ceil(at) : Math.floor(at)); return; }
-    need(page() + Math.sign(d)); if (click && aim == null && at === Math.round(at)) { const to = at + Math.sign(d); if (to >= 0 && to <= LAST) travel(to, 1350); return; }
+    need(page() + Math.sign(d)); if (click && aim == null && at === Math.round(at)) { const to = at + Math.sign(d); if (to >= 0 && to <= LAST) travel(to, STEP); return; }
     if (aim == null) { aim = at; from = Math.round(at); } aim = Math.min(LAST, Math.max(0, from - 1, Math.min(from + 1, aim + by))); dir = Math.sign(d); touched = performance.now(); wake();
   }, { passive: false });
   addEventListener('keydown', e => {
     if (swordOut()) { if (/^(Arrow|Page|Home|End| )/.test(e.key)) e.preventDefault(); return; }
     if (cutting() || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key, on = document.activeElement?.matches('a, button'), by = k === 'ArrowDown' || k === 'PageDown' || k === ' ' && !on && !e.shiftKey ? 1 : k === 'ArrowUp' || k === 'PageUp' || k === ' ' && !on ? -1 : 0;
-    if (by) { e.preventDefault(); if (!jump) go(page() + by); } else if (k === 'Home' || k === 'End') { e.preventDefault(); go(k === 'End' ? LAST : 0); }
+    if (by) { e.preventDefault(); if (!jump && !e.repeat) go(page() + by); } else if (k === 'Home' || k === 'End') { e.preventDefault(); go(k === 'End' ? LAST : 0); }
   });
   // depth: the page leans away from the pointer, he leans towards it, the petals in front move most
   let lx = 0, ly = 0, gx = 0, gy = 0, leaning = 0; const root = document.documentElement.style;
@@ -343,8 +350,10 @@ window.COMIC = {};
   const type = document.fonts ? Promise.race([document.fonts.load('100px "Dela Gothic One"', 'ゴドン').catch(() => {}), new Promise(r => setTimeout(r, 3000))]) : 0;
   Promise.all([type, ...names.map(n => load(`art/panel-${n}.webp`))]).then(async ([, ...pics]) => {
     const most = Math.min(2400, Math.round(Math.max(1100, screen.width, screen.height * 1.4) * Math.min(1.5, devicePixelRatio || 1) * 1.1)); await Promise.all(names.map(async (n, i) => art[n] = await createImageBitmap(pics[i], { resizeWidth: most, resizeQuality: 'high' }))); setup(); await Promise.all([drawing(0), drawing(HALF)].map(q => q.catch(() => {}))); label(); if (moving) need(PAGES.findIndex((p, i) => '#' + slug(i + 1) === location.hash) + 1, true); const i = PAGES.findIndex((p, i) => '#' + slug(i + 1) === location.hash) + 1; if (i) go(i, true); else { at = Math.round(want()); wake(); } breathe();
-    addEventListener('scroll', () => { const y = scrollY; if (cutting()) { if (y !== seen) scrollTo({ top: seen, behavior: 'instant' }); return; } if (!jump && y !== seen) { dir = y > seen ? 1 : -1; nudged = moving; touched = performance.now(); wake(); } seen = y; }, { passive: true });
-    addEventListener('touchstart', () => { if (!cutting()) { held = true; jump = null; } }, { passive: true }); for (const e of ['touchend', 'touchcancel']) addEventListener(e, () => { held = false; touched = performance.now() - 90; wake(); }, { passive: true });
+    addEventListener('scroll', () => { const y = scrollY; if (cutting()) { if (y !== seen) scrollTo({ top: seen, behavior: 'instant' }); return; }
+      const now = performance.now(), rested = now - still > 300; still = now; if (rested && !held && !jump) { lock = null; if (now - touched > 600) touching = false; } // the fling is over: the scrollbar is free again
+      if (lock != null && !held && !jump) { if (Math.abs(y - stop(lock) * S.h) > 1.5) scrollFor(lock); seen = scrollY; return; } if (!jump && y !== seen) { dir = y > seen ? 1 : -1; nudged = moving; touched = performance.now(); wake(); } seen = y; }, { passive: true });
+    addEventListener('touchstart', () => { if (!cutting()) { if (!jump) base = Math.round(at); held = touching = true; lock = null; jump = null; } }, { passive: true }); for (const e of ['touchend', 'touchcancel']) addEventListener(e, () => { held = false; touched = performance.now() - 90; wake(); }, { passive: true });
     let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { if (S.w === home.clientWidth && S.h === home.clientHeight) return; const p = page(); setup(); jump = null; at = p; scrollFor(p); wake(); }, 120); });
     // if the browser drops its picture memory (it may, on a busy computer), draw everything again
     const redraw = () => { clearTimeout(t); t = setTimeout(() => { setup(); wake(); breathe(); }, 60); }; for (const k of [cv, quick.canvas, him, air, paper, boom]) k.addEventListener('contextrestored', redraw);

@@ -17,7 +17,7 @@ p { position: fixed; left: 16px; bottom: 12px; margin: 0; font: 600 15px system-
 <script type="module">
 import { samurai } from './samurai.js';
 import { InkView } from './ink.js';
-import { POSES, stride, glance, cut, CUT, SLASH } from './poses.js';
+import { POSES, GAIT, stride, glance, cut, CUT, SLASH } from './poses.js';
 const cv = document.getElementById('c'), fig = samurai(), v = new InkView(cv, fig);
 const home = { yaw: .42, pit: 0, zoom: 1, y: .87 }, st = { ...home };
 function draw() {
@@ -48,6 +48,7 @@ window.exportArt = async (name, w, h, wide = 1.3, dx = 0, dy = 0) => {
 };
 // the walk, every frame from the one diagonal camera of his default stance, eye close to the ground.
 // o: n frames in the loop, list which of them, save to art/walk, cam overrides. Returns [frame, hat top, lowest ink, its x, left, right, hip x]
+window.GAIT = GAIT;
 window.exportWalk = async ({ n = 48, list, save = false, cam = {}, size = 2100, slope = .2, turn = 0, base = 0, dir = 'walk' } = {}) => {
   const V = { ...POSES.pocket.view, ...cam }, w = size, h = Math.round(size * 1.1), out = [], mk = (a, b) => Object.assign(document.createElement('canvas'), { width: a, height: b }); light(V);
   const aim = () => { // set again for every frame, in case the window changes size
@@ -59,7 +60,7 @@ window.exportWalk = async ({ n = 48, list, save = false, cam = {}, size = 2100, 
     const P = turn ? glance(i / (n - 1), slope) : stride(i / n, slope); aim(); v.show(samurai(P)); v.fig.rotation.y = V.yaw; v.render(); v.fig.updateMatrixWorld(true);
     const s = mk(1200, 1320), x = s.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(cv, 0, 0, 1200, 1320);
     const d = x.getImageData(0, 0, 1200, 1320).data; let a = 1e9, b = 1e9, e = 0, f = 0, lx = 0; for (let y = 0; y < 1320; y++) for (let X = 0; X < 1200; X++) if (d[(y * 1200 + X) * 4 + 3] > 40) { if (X < a) a = X; if (X > e) e = X; if (y < b) b = y; if (y > f) { f = y; lx = X; } }
-    const r = v.fig.localToWorld(new v.cam.position.constructor(...P.waist)).project(v.cam); out.push([i, b, f, lx, a, e, Math.round((r.x + 1) * 600)]);
+    const r = v.fig.localToWorld(new v.cam.position.constructor(...P.waist)).project(v.cam); out.push([i, b, f, lx, a, e, Math.round((r.x + 1) * 600), Math.round((1 - r.y) * 660)]);
     if (save) { const B = await new Promise(r => s.toBlob(r, 'image/webp', .84)); await fetch('http://localhost:5181/walk/' + (base + i) + '.webp', { method: 'POST', body: await B.arrayBuffer() }); } else shots.push(s);
   }
   return out;

@@ -16,7 +16,7 @@ body { margin: 0; }
 [data-world='1'] { --leaf: #ff1f3d; } [data-world='2'] { --leaf: #ff2fa8; } [data-world='3'] { --leaf: #e6ff2b; } [data-world='4'] { --leaf: #ffd35a; }
 #home:not(.busy) #quick, .busy :is(#wall, #paper, #pool) { visibility: hidden; } /* one light picture while things move, the sharp one at rest */
 #him { inset: 0; width: 100%; height: 100%; pointer-events: none; }
-#air, #paper, #pool { inset: 0; width: 100%; height: 100%; pointer-events: none; } #pool { inset: 0 -10px; width: auto; }
+#air, #paper, #pool { inset: 0; width: 100%; height: 100%; pointer-events: none; } #pool { inset: 0 -10px; width: auto; } #air { transition: opacity .3s; }
 #pool { background: radial-gradient(ellipse 27vw 62svh at 22.5vw 58svh, rgb(14 3 24 / .95), rgb(14 3 24 / .6) 45%, transparent 100%); }
 #pages { inset: 0; pointer-events: none; transform-origin: 0 0; }
 

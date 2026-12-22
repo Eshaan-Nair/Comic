@@ -27,16 +27,20 @@ export const POSES = {
 // One moment of his walk, f from 0 to 1. f = 0 is the agreed stance: left foot landing ahead, right foot flat behind.
 // Each foot stays on the ground a little over half the time, rolls off its toe, swings through, and lands heel first.
 // slope tips the soles so that they lie flat along the bottom of the picture.
+// GAIT: front, back: how far a foot lands ahead and leaves behind. raise: how high a foot swings. bend: how low he walks at rest. lift: [cos, sin] pairs, his body going up and down, once, twice, three times... per two steps; worked out so that he hardly bobs on the page.
+// heel: how far the back heel comes up before the foot leaves. tip: how much of the slope of his soles the ground has. sway: hips from side to side. roll: shoulders over the standing leg
+export const GAIT = { front: .5, back: -.46, raise: .055, bend: 0, lift: [[.0139, .0204], [-.0622, -.039], [-.0055, .0005], [.0209, -.0098], [.0045, -.0032], [.0019, .0072]], sway: .075, roll: .07, tip: .5, heel: .42 };
 export function stride(f, slope = 0, name = 'pocket') {
   const A = POSES[name], slim = A.pocket, HIP = slim ? .9 : .87, WIDE = slim ? .1 : .115, TAU = Math.PI * 2, wrap = x => x - Math.floor(x), lerp = (a, b, t) => a + (b - a) * t, ease = t => (t = Math.min(1, Math.max(0, t)), t * t * (3 - 2 * t));
-  const FRONT = slim ? .62 : .68, BACK = slim ? -.57 : -.62, ON = .58, TOE = .2, speed = (FRONT - BACK) * 2, s2 = Math.pow(Math.sin(TAU * f), 2), lift = slim ? .105 * s2 - .04 * Math.max(0, Math.sin(2 * TAU * f)) ** 2 : .12 * s2, sway = (slim ? .06 : .02) * Math.sin(TAU * f), dip = slim ? Math.sin(TAU * f + .5) : 0, turn = slim ? Math.cos(TAU * f) : 0, // sinks into the step, rises late; dip: weight on his left (1) or right (-1) leg
+  const FRONT = slim ? GAIT.front : .68, BACK = slim ? GAIT.back : -.62, ON = .58, TOE = .2, speed = (FRONT - BACK) * 2, s2 = Math.pow(Math.sin(TAU * f), 2), lift = slim ? GAIT.lift.reduce((v, [c, s], i) => v + c * (Math.cos((i + 1) * TAU * f) - 1) + s * Math.sin((i + 1) * TAU * f), -GAIT.bend) : .12 * s2, sway = (slim ? GAIT.sway : .02) * Math.sin(TAU * f), dip = slim ? Math.sin(TAU * f + .5) : 0, turn = slim ? Math.cos(TAU * f) : 0, // sinks into the step, rises late; dip: weight on his left (1) or right (-1) leg
     P = { ...A };
   const up = (k, z = 0, x = 0, y = 0) => { P[k] = [A[k][0] + x + sway, A[k][1] + lift + y, A[k][2] + z]; };
-  const planted = p => { const a = .8 * ease((p - .47) / .2), z = FRONT - speed * p + TOE; return [z - TOE * Math.cos(a) + .14 * Math.sin(a), TOE * Math.sin(a) + .14 * Math.cos(a), a]; }; // rolls over the toe
+  const planted = p => { const a = (slim ? GAIT.heel : .8) * ease((p - .47) / .2), z = FRONT - speed * p + TOE; return [z - TOE * Math.cos(a) + .14 * Math.sin(a), TOE * Math.sin(a) + .14 * Math.cos(a), a]; }; // rolls over the toe
   const leg = (s, p, hip, knee, ank, foot, x, toe) => {
     const H = [s * WIDE + sway * (slim ? 1 : .5), HIP + lift + s * .026 * dip, s * .03 * turn + lerp(.05, -.02, p < .5 ? p * 2 : 2 - p * 2)]; let z, y, a;
     if (p < ON) { [z, y, a] = planted(p); a -= .22 * (1 - ease(p / .07)); }
-    else { const u = (p - ON) / (1 - ON), [z0, y0, a0] = planted(ON), v = -speed * (1 - ON) * .45, u2 = u * u, u3 = u2 * u; z = (2 * u3 - 3 * u2 + 1) * z0 + (u3 - 2 * u2 + u) * v + (3 * u2 - 2 * u3) * FRONT + (u3 - u2) * v; y = lerp(y0, .14, ease(u)) + .13 * Math.pow(Math.sin(Math.PI * u), 1.5); a = lerp(a0, -.22, ease(u * 1.15)) + .2 * Math.sin(Math.PI * Math.min(1, u * 1.5)); }
+    else { const u = (p - ON) / (1 - ON), [z0, y0, a0] = planted(ON), v = -speed * (1 - ON) * .45, u2 = u * u, u3 = u2 * u; z = (2 * u3 - 3 * u2 + 1) * z0 + (u3 - 2 * u2 + u) * v + (3 * u2 - 2 * u3) * FRONT + (u3 - u2) * v; y = lerp(y0, .14, ease(u)) + (slim ? GAIT.raise : .13) * Math.pow(Math.sin(Math.PI * u), 1.5); a = lerp(a0, -.22, ease(u * 1.15)) + (slim ? .06 : .2) * Math.sin(Math.PI * Math.min(1, u * 1.5)); }
+    if (slim) y -= slope * GAIT.tip * z; // the ground tips the same way as his soles, so a foot sliding back does not sink out of the picture and push him up
     const N = [s * x + sway * .3, y, z], A1 = .49, B1 = .505, d = N.map((v, i) => v - H[i]), D = Math.hypot(...d), L = Math.min(A1 + B1 - .003, D), u = d.map(v => v / D), c = (A1 * A1 - B1 * B1 + L * L) / (2 * L), h = Math.sqrt(Math.max(0, A1 * A1 - c * c));
     const q = [s * .22, .15, 1], k = q[0] * u[0] + q[1] * u[1] + q[2] * u[2], w = q.map((v, i) => v - u[i] * k), m = Math.hypot(...w); // knee bends forward and a little out
     P[hip] = H; P[knee] = H.map((v, i) => v + u[i] * c + w[i] / m * h); P[ank] = H.map((v, i) => v + u[i] * L); P[foot] = [s * toe, -Math.tan(Math.min(1.3, a)) - slope, 1];
@@ -45,7 +49,7 @@ export function stride(f, slope = 0, name = 'pocket') {
   const g = (1 - Math.cos(TAU * f)) / 2; // arms swing against the legs
   up('waist'); if (!slim) { up('chest', .01 * g); up('neck'); up('head', 0, 0, -lift * .3); }
   if (slim) { // the swagger: hands stay in the pockets, the shoulder over the standing leg drops while the other rolls through, the head comes along late
-    const late = Math.sin(TAU * f - .25), nod = Math.sin(2 * TAU * f - .6), low = .05 * dip;
+    const late = Math.sin(TAU * f - .25), nod = Math.sin(2 * TAU * f - .6), low = GAIT.roll * dip;
     up('chest', -.03, -.012 * dip); up('neck', -.035, -.03 * late); up('head', -.025 + .014 * nod, -.045 * late, -lift * .25 - .012 * nod);
     up('shL', .13 * g - .035, .01 * dip, -low); up('elL', .15 * g - .04, .035 * dip, -low * .7); up('wrL', .03 * g, 0, .026 * dip);
     up('shR', -.13 * g + .005, .01 * dip, low); up('elR', -.14 * g + .02, .035 * dip, low * .7); up('wrR', -.03 * g, 0, -.026 * dip);
