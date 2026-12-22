@@ -24,7 +24,7 @@
   function swing() { if (moves()) box.classList.add('strike'); }
   function split() { box.classList.remove('ready'); COMIC.drawn(); line.getBoundingClientRect(); box.classList.add('open'); body.querySelector('.close').focus({ preventScroll: true }); document.body.classList.remove('drawing'); busy = false; }
   function ask(w, b) {
-    if (busy || box.open) return; busy = true; from = b; b.blur(); snap(); fill(w); document.body.classList.add('drawing'); lay();
+    if (busy || box.open) return; busy = true; from = b; b.blur(); COMIC.still?.(); snap(); fill(w); document.body.classList.add('drawing'); lay();
     let a = 0, z = 0; const one = () => { if (!a++) swing(); }, two = () => { one(); if (!z++) split(); };
     if (COMIC.slash?.(one, two)) setTimeout(two, 2000); else if (moves()) { one(); setTimeout(two, 130); } else two(); // no drawings yet: the page just splits
   }

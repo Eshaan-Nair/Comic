@@ -3,7 +3,7 @@
    The samurai stays with the reader, one foot always on the bottom edge, walking into the page step by step. */
 window.COMIC = {};
 (() => {
-  const D = window.CONTENT, INK = '#12060b', PAPER = '#fbf1e0', $ = s => document.querySelector(s), cv = $('#wall'), c = cv.getContext('2d'), home = $('#home');
+  const D = window.CONTENT, INK = '#12060b', PAPER = '#fbf1e0', $ = s => document.querySelector(s), cv = $('#wall'), sharp = cv.getContext('2d', { alpha: false }), quick = $('#quick').getContext('2d', { alpha: false }), home = $('#home');
   const rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647, lerp = (a, b, t) => a + (b - a) * t, step = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
   // [picture, corners clockwise as fractions of the screen, the spot in the picture to keep in view x, y, zoom]
   const WIDE = [
@@ -63,7 +63,7 @@ window.COMIC = {};
     { name: 'About', art: 'ink', sfx: '歩', tag: [[.447, .425], [.03, .15]], pool: .3, door: [[[.62, .24], [.985, .17], [.965, .8], [.6, .74]], [[.55, .63], [.97, .6], [.97, .9], [.6, .925]]] },
     { name: 'Work', art: 'edo', sfx: '夜', tag: [[.785, .9], [.72, .2]], pool: .75, door: [[[.675, .17], [.95, .24], [.985, .86], [.66, .8]], [[.57, .645], [.97, .615], [.965, .915], [.55, .9]]] },
     { name: 'Skills', art: 'zine', sfx: '斬', tag: [[.86, .43], [.03, .385]], pool: .7, door: [[[.42, .21], [.985, .15], [.95, .63], [.39, .58]], [[.55, .6], [.96, .63], [.97, .92], [.59, .9]]] },
-    { name: 'Contact', art: 'gates', sfx: '門', tag: [[.44, .9], [.68, .435]], pool: .5 }
+    { name: 'Contact', art: 'gates', sfx: '門', tag: [[.465, .9], [.68, .435]], pool: .5 }
   ], LAST = PAGES.length, slug = i => PAGES[i - 1].name.toLowerCase();
 
   // the journey in screen heights: rest on a page, then travel into the next. One step takes him from world to world.
@@ -91,7 +91,7 @@ window.COMIC = {};
       if (!i) { const q = all.find(v => v.name === P.art); return Object.assign(q, heart(q.shape, w, h)); }
       const q = shape({ name: P.art, p: PAGES[i - 1].door[+small].map(([x, y]) => [x * w, y * h]) }, g * 1.15); q.im = art[P.art]; q.at = fit(q, q.im, HEART[P.art], .4, 1); q.edge = poly(q.p); return Object.assign(q, heart(q.shape, w, h));
     });
-    const man = { f: (small ? h * .43 : Math.min(h * .91, w * .46)) / TALL_MAN, x: small ? .42 : .208 };
+    const man = { f: (small ? h * .43 : Math.min(h * .91, w * .46)) / TALL_MAN }; man.x = small ? .42 : Math.min(.243, (HIP - CROP[0]) * man.f / w); // never so far right that the end of his scarf shows
     man.s = Math.min(s, 1.5); man.k = man.f * man.s;
     
     // one light and one screen of dots over every world: a layer of its own, so it is never redrawn
@@ -103,9 +103,12 @@ window.COMIC = {};
     const cs = s * 1.35, print = canvas(w * cs, h * cs), x = print.getContext('2d'); x.imageSmoothingQuality = 'high'; x.scale(cs, cs); x.fillStyle = INK; x.fillRect(0, 0, w, h);
     for (const q of all) { x.save(); x.clip(q.clip); x.drawImage(q.im, ...q.at); x.restore(); x.fillStyle = PAPER; x.fill(q.frame, 'evenodd'); }
     x.save(); x.setTransform(1, 0, 0, 1, 0, 0); for (const t of tears) tear(x, cs, t.x, t.y, t.W, t.t, t.dx); x.restore(); words(x, cs, w, h, small);
+    // while the camera moves the background is one lighter picture, with the dots and the dark pool behind him printed in
+    const q = Math.min(s, Math.sqrt(1.2e6 / (w * h))); quick.canvas.width = w * q; quick.canvas.height = h * q;
+    const dark = canvas(w / 4, h / 4), dx = dark.getContext('2d'), [px0, py0, rx, ry] = small ? [.34, .82, .6, .3] : [.225, .58, .27, .62]; dx.scale(w / 4, h / 4); dx.translate(px0, py0); dx.scale(rx, ry); const dg = dx.createRadialGradient(0, 0, 0, 0, 0, 1); dg.addColorStop(0, 'rgba(14,3,24,.95)'); dg.addColorStop(.45, 'rgba(14,3,24,.6)'); dg.addColorStop(1, 'rgba(14,3,24,0)'); dx.fillStyle = dg; dx.fillRect(-9, -9, 18, 18);
     him.height = cv.height; widen(small, false); air.width = w; air.height = h;
     const z0 = small ? h * .05 : h * .115; boom.width = z0 * 3.3 * s; boom.height = z0 * 2 * s; boom.style.width = z0 * 3.3 + 'px'; const bc = boom.getContext('2d'); bc.scale(s, s); letter(bc, s, 'ドン', z0 * 1.65, z0, z0, -.12, { fill: '#e6ff2b', dot: '#ff8a2c', edge: .2 });
-    S = { w, h, s, small, all, man, print, doors }; calm = false; labels();
+    S = { w, h, s, q, small, all, man, print, doors, dark }; calm = false; labels();
   }
 
   // his canvas is only as wide as he needs: half the page, and more while he swings the sword
@@ -133,7 +136,7 @@ window.COMIC = {};
   // P: how deep into the comic, look: how far he has turned his head, age: milliseconds since his foot landed
   function paint(P, still, rest, age = 1e9) {
     if (busy !== !rest) { busy = !rest; home.classList.toggle('busy', busy); }
-    const { w, h, s, print, doors } = S, i = Math.min(LAST, Math.floor(P + 1e-6)), z = Math.max(0, P - i), d = doors[i];
+    const c = rest ? sharp : quick, cv = c.canvas, s = rest ? S.s : S.q, { w, h, print, doors } = S, i = Math.min(LAST, Math.floor(P + 1e-6)), z = Math.max(0, P - i), d = doors[i];
     // grow door i until its window is the screen
     const k = d ? Math.exp(z * Math.log(d.k)) : 1, t = d ? (1 - 1 / k) / (1 - 1 / d.k) : 0, M = { k, x: w / 2 - lerp(w / 2, d?.x, t) * k, y: h / 2 - lerp(h / 2, d?.y, t) * k }; if (!d) { M.x = M.y = 0; }
     if (age < 420) { const j = Math.exp(-age / 95) * Math.cos(age / 24) * h * .02; M.y += j; M.x += j * .35; } // the page jolts under his foot
@@ -152,9 +155,10 @@ window.COMIC = {};
     const rush = Math.sin(Math.PI * z); if (rush > .25 && !still) { c.setTransform(1, 0, 0, 1, 0, 0); const f = rng(1 + Math.floor(z * 14) * 97 + i * 11); for (let j = 0; j < 9; j++) { c.fillStyle = ['#19c3dc', '#ff2f7d', PAPER, INK, '#e6ff2b'][j % 5]; c.globalAlpha = .75 * rush; c.fillRect(f() * w * .8 * s, f() * h * s, w * (.12 + f() * .4) * s, (1.5 + f() * f() * 9) * s); } c.globalAlpha = 1; }
 
     figure(P, look);
-    pool.style.opacity = lerp(i ? PAGES[i - 1].pool : .25, PAGES[i]?.pool ?? 0, z); // a pool of ink behind him where the world is busy
+    const deep = lerp(i ? PAGES[i - 1].pool : .25, PAGES[i]?.pool ?? 0, z); // a pool of ink behind him where the world is busy
+    if (rest) pool.style.opacity = deep; else { c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(paper, 0, 0, cv.width, cv.height); c.globalAlpha = deep; c.drawImage(S.dark, 0, 0, cv.width, cv.height); c.globalAlpha = 1; }
     where = { i, z, C: i ? cover(doors[i - 1].im) : null };
-    air.style.opacity = i === LAST || z < .15 ? 1 - z / .15 : 0;
+    const windy = i === LAST || z < .15; air.style.visibility = windy ? 'visible' : 'hidden'; if (windy) air.style.opacity = 1 - z / .15;
 
     // the words ride on their pages
     const ride = (el, M, a) => { const on = a > .01; el.style.visibility = on ? 'visible' : 'hidden'; if (on) { el.style.opacity = a; el.style.transform = `translate(${M.x}px,${M.y}px) scale(${M.k})`; } };
@@ -206,15 +210,23 @@ window.COMIC = {};
   let at = 0, jump, run = 0, last = 0, touched = 0, held = false, dir = 1, seen = 0, land = -1e9, flying = false, look = 0, calm = false, moving = localStorage.getItem('motion'); moving = moving ? moving === 'on' : !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const want = () => depth(Math.min(scrollY / S.h, END)), scrollFor = i => scrollTo({ top: Math.ceil(stop(i) * S.h), behavior: 'instant' }), page = () => Math.round(jump ? jump.to : at), glide = u => .35 * u + .65 * u * u * (3 - 2 * u);
   // one move of the camera, start to finish, always in the same time however the reader scrolls
-  const travel = (to, ms) => { jump = { from: at, to, ms }; scrollFor(to); wake(); };
+  // v: the speed he already has (steps per millisecond), carried into the move so nothing stops or jerks in between
+  const travel = (to, ms, v) => { aim = null; more = 0; nudged = false; jump = { from: at, to, ms, v }; scrollFor(to); wake(); };
+  const finish = to => { const d = Math.abs(to - at), v = vel; let ms = 350 + 1000 * d; if (v * (to - at) > 0) ms = Math.min(ms, 2.4 * d / Math.abs(v)); travel(to, Math.max(220, ms), v); };
+  const along = (j, u) => { const d = j.to - j.from; if (j.v == null) return lerp(j.from, j.to, glide(u)); const m = Math.min(3, Math.max(0, d ? j.v * j.ms / d : 0)); return j.from + d * (m * u * (1 - u) * (1 - u) + u * u * (3 - 2 * u) + .35 * u * u * (u - 1)); };
+  // follow the hand: quick, but never with a jerk
+  const follow = (goal, dt) => { const w = .022, x = at - goal, q = (vel + w * x) * dt, e = Math.exp(-w * dt); at = goal + (x + q) * e; vel = (vel - w * q) * e; if (Math.abs(at - goal) < .0006 && Math.abs(vel) < .00002) { at = goal; vel = 0; } return at !== goal; };
   function tick(now) {
-    run = 0; const dt = Math.min(50, now - last || 16); last = now; let again = false;
+    run = 0; const dt = now - last > 100 ? 8 : Math.max(1, now - last); last = now; let again = false;
     if (!moving) { at = Math.round(want()); look = at === LAST ? 1 : 0; paint(at, true, true); breathe(); $('#cue').style.opacity = at ? 0 : 1; return; }
     if (holding) { calm = true; paint(at, false, true); $('#cue').style.opacity = at ? 0 : 1; return; } // the walk is not in yet: the step starts the moment it is
-    if (jump) { const u = Math.min(1, (now - (jump.t0 ??= now)) / jump.ms); at = lerp(jump.from, jump.to, glide(u)); if (u === 1) { at = jump.to; jump = null; } again = true; }
+    if (jump) { const u = Math.min(1, (now - (jump.t0 ??= now)) / jump.ms); const was = at; at = along(jump, u); vel = (at - was) / dt; if (u === 1) { at = jump.to; const next = at + Math.sign(more); if (Math.abs(more) >= .5 && next >= 0 && next <= LAST) { need(next); travel(next, 1150, vel); } else { jump = null; vel = more = 0; } } again = true; }
     else { // the wheel, a finger or the scrollbar drags him along; let go, and he finishes the step, or steps back if he had hardly started
-      const d = aim ?? want(); if (aim != null && d % 1 < .0005 && now - touched > 170) { aim = null; scrollFor(Math.round(d)); } at += (d - at) * (1 - Math.exp(-dt / 60)); if (Math.abs(d - at) < .0008) at = d; else again = true;
-      const f = d % 1; if (f > .0005 && f < .9995) { again = true; if (!held && now - touched > (aim == null ? 120 : 170)) { const to = aim == null ? (dir > 0 ? (f > .012 ? Math.ceil(d) : Math.floor(d)) : (f < .988 ? Math.floor(d) : Math.ceil(d))) : (dir > 0 ? (f > .3 ? Math.ceil(d) : Math.floor(d)) : (f < .7 ? Math.floor(d) : Math.ceil(d))); aim = null; travel(to, 350 + 1000 * Math.abs(to - at)); } }
+      const d = aim ?? want(), idle = now - touched; if (follow(d, dt)) again = true;
+      if (aim != null) { // half way, or let go a good part of the way: he finishes the step. Hardly started: he steps back
+        const p = d - from, far = Math.abs(p); again = true; if (far >= .5 || far >= .2 && idle > 90) { spent = true; finish(from + Math.sign(p)); } else if (idle > 220) { if (far) finish(from); else aim = null; }
+      } else { const f = d % 1; if (f > .0005 && f < .9995) { again = true; if (!held && idle > 120) finish(dir > 0 ? (scrollY - stop(Math.floor(d)) * S.h > 40 ? Math.ceil(d) : Math.floor(d)) : (stop(Math.ceil(d)) * S.h - scrollY > 40 ? Math.floor(d) : Math.ceil(d))); }
+        else if (nudged) { again = true; if (!held && idle > 120) { nudged = false; const off = scrollY - stop(Math.round(d)) * S.h, to = Math.round(d) + Math.sign(off); if (Math.abs(off) > 40 && to >= 0 && to <= LAST) finish(to); } } } // a short swipe that has not reached the next step yet still counts
     }
     const near = !jump && Math.abs(at - Math.round(at)) < .004; if (!near) flying = true; else if (flying) { flying = false; land = now; shout(at); const p = Math.round(at); need(p); if (location.hash !== (p ? '#' + slug(p) : '')) history.replaceState(null, '', p ? '#' + slug(p) : location.pathname); }
     const quiet = near && at === Math.round(at) && now - land > 420; if (!quiet) again = again || near;
@@ -224,20 +236,22 @@ window.COMIC = {};
   }
   const wake = () => { if (!run) run = requestAnimationFrame(tick); };
   function go(i, now) {
-    i = Math.min(LAST, Math.max(0, i)); need(i); const n = Math.abs(i - at); if (moving && !now && n && (i > at || n < 1.5)) travel(i, 1350 * Math.pow(n, .7)); else { jump = null; at = i; flying = false; calm = false; if (i < LAST) look = 0; scrollFor(i); wake(); } // a long way back just turns the page
+    i = Math.min(LAST, Math.max(0, i)); need(i); const n = Math.abs(i - at); if (moving && !now && n && (i > at || n < 1.5)) travel(i, 1350 * Math.pow(n, .7)); else { jump = aim = null; vel = more = 0; at = i; flying = false; calm = false; if (i < LAST) look = 0; scrollFor(i); wake(); } // a long way back just turns the page
     history.replaceState(null, '', i ? '#' + slug(i) : location.pathname); if (i) { const read = () => { if (jump) setTimeout(read, 80); else if (page() === i) sheets[i - 1].querySelector('h2').focus({ preventScroll: true }); }; setTimeout(read, jump ? jump.ms + 60 : 60); }
   }
   const swordOut = () => document.body.classList.contains('drawing'), cutting = () => swordOut() || document.body.classList.contains('cutting'); // drawing: his sword is out, the page is about to open
   // wheel and trackpad: one push, one step. What is left of a trackpad's glide is ignored.
-  let when = 0, size = 0, spent = false, aim = null, from = 0;
+  let when = 0, peak = 0, low = 0, spent = false, aim = null, from = 0, vel = 0, more = 0, nudged = false; // more: scrolling done while he is still in a step, for the step after it
   addEventListener('wheel', e => {
     if (cutting() && !e.ctrlKey) return e.preventDefault();
     if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; e.preventDefault();
-    const d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? S.h : 1), a = Math.abs(d), gap = e.timeStamp - when, fresh = gap > 160 || a > size * 1.4 + 8 || a >= 50 && a === size; when = e.timeStamp; size = a;
+    const d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? S.h : 1), a = Math.abs(d), gap = e.timeStamp - when, click = a >= 50 && (a % 100 === 0 || e.wheelDeltaY % 120 === 0), fresh = gap > 160 || click || low < peak * .5 && a > low * 2 + 10; when = e.timeStamp; if (fresh) peak = low = a; else { if (a > peak) peak = low = a; low = Math.min(low, a); } // fresh: a new push, not the dying glide of the last one
     if (!moving) { if (fresh) { const to = page() + Math.sign(d); if (to >= 0 && to <= LAST) go(to); } return; }
-    // the page follows the scroll (about 700 pixels of scrolling for one step), no further than one step from where this push began
-    if (jump) { if (!fresh || spent) { spent = true; return; } jump = null; } else if (spent && !fresh) return; spent = false; need(page() + Math.sign(d));
-    if (aim == null || gap > 250) { aim = at; from = Math.round(at); } aim = Math.min(LAST, Math.max(0, from - 1, Math.min(from + 1, aim + d / 700))); dir = Math.sign(d); touched = performance.now(); wake();
+    // the page follows the scroll: about 700 pixels on a trackpad for one step, one click of a mouse wheel starts one
+    if (fresh) spent = false; else if (spent) return; const by = click ? Math.sign(d) * .3 : d / 700;
+    if (jump) { if (by * (jump.to - at) > 0) more += by; else if (fresh) finish(by > 0 ? Math.ceil(at) : Math.floor(at)); return; }
+    need(page() + Math.sign(d)); if (click && aim == null && at === Math.round(at)) { const to = at + Math.sign(d); if (to >= 0 && to <= LAST) travel(to, 1350); return; }
+    if (aim == null) { aim = at; from = Math.round(at); } aim = Math.min(LAST, Math.max(0, from - 1, Math.min(from + 1, aim + by))); dir = Math.sign(d); touched = performance.now(); wake();
   }, { passive: false });
   addEventListener('keydown', e => {
     if (swordOut()) { if (/^(Arrow|Page|Home|End| )/.test(e.key)) e.preventDefault(); return; }
@@ -266,6 +280,7 @@ window.COMIC = {};
     await rough(next); await rough(1 - next); await fine(next); if (p) { await group('blade', BOX.map((_, n) => () => ready(blade, n, 's' + n))); await fine(1 - next); }
   }
   COMIC.moving = () => moving;
+  COMIC.still = () => { if (busy) { calm = true; paint(Math.round(at), false, true); } }; // the sharp page, now: the cut is a copy of it
   // the slash: [drawing, milliseconds]. Hand out of the pocket, grip, draw, wind up, hold, cut (14 to 19), settle.
   // swing() runs as the blade starts to fall, split() as it reaches the bottom, both off the same clock as the drawings.
   // The last drawing stays until sheathe() puts the sword away. Only when the drawings are in and he is standing still.
@@ -284,11 +299,11 @@ window.COMIC = {};
   const type = document.fonts ? Promise.race([document.fonts.load('100px "Dela Gothic One"', 'ゴドン').catch(() => {}), new Promise(r => setTimeout(r, 3000))]) : 0;
   Promise.all([type, ...names.map(n => load(`art/panel-${n}.webp`))]).then(async ([, ...pics]) => {
     const most = Math.min(2400, Math.round(Math.max(1100, screen.width, screen.height * 1.4) * Math.min(1.5, devicePixelRatio || 1) * 1.1)); await Promise.all(names.map(async (n, i) => art[n] = await createImageBitmap(pics[i], { resizeWidth: most, resizeQuality: 'high' }))); setup(); await Promise.all([drawing(0), drawing(HALF)].map(q => q.catch(() => {}))); label(); if (moving) need(PAGES.findIndex((p, i) => '#' + slug(i + 1) === location.hash) + 1, true); const i = PAGES.findIndex((p, i) => '#' + slug(i + 1) === location.hash) + 1; if (i) go(i, true); else { at = Math.round(want()); wake(); } breathe();
-    addEventListener('scroll', () => { const y = scrollY; if (cutting()) { if (y !== seen) scrollTo({ top: seen, behavior: 'instant' }); return; } if (!jump && y !== seen) { dir = y > seen ? 1 : -1; touched = performance.now(); wake(); } seen = y; }, { passive: true });
+    addEventListener('scroll', () => { const y = scrollY; if (cutting()) { if (y !== seen) scrollTo({ top: seen, behavior: 'instant' }); return; } if (!jump && y !== seen) { dir = y > seen ? 1 : -1; nudged = moving; touched = performance.now(); wake(); } seen = y; }, { passive: true });
     addEventListener('touchstart', () => { if (!cutting()) { held = true; jump = null; } }, { passive: true }); for (const e of ['touchend', 'touchcancel']) addEventListener(e, () => { held = false; touched = performance.now() - 90; wake(); }, { passive: true });
     let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { if (S.w === home.clientWidth && S.h === home.clientHeight) return; const p = page(); setup(); jump = null; at = p; scrollFor(p); wake(); }, 120); });
     // if the browser drops its picture memory (it may, on a busy computer), draw everything again
-    const redraw = () => { clearTimeout(t); t = setTimeout(() => { setup(); wake(); breathe(); }, 60); }; for (const k of [cv, him, air, paper, boom]) k.addEventListener('contextrestored', redraw);
+    const redraw = () => { clearTimeout(t); t = setTimeout(() => { setup(); wake(); breathe(); }, 60); }; for (const k of [cv, quick.canvas, him, air, paper, boom]) k.addEventListener('contextrestored', redraw);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) { calm = false; wake(); breathe(); } }); addEventListener('pageshow', e => { if (e.persisted) redraw(); });
   });
 })();
