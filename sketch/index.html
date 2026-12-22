@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drawing tool (not part of the site)</title>
+<style>
+html, body { margin: 0; height: 100%; background: #cf2a22; overflow: hidden; }
+canvas { display: block; width: 100vw; height: 100vh; touch-action: none; cursor: grab; }
+p { position: fixed; left: 16px; bottom: 12px; margin: 0; font: 600 15px system-ui, sans-serif; color: #1a0a10; }
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="A battle-suit samurai in a straw hat strides forward with his sword drawn, seen from near the ground"></canvas>
+<p>Drag to turn him. Double-click to reset.</p>
+<script type="module">
+import { samurai } from './samurai.js';
+import { InkView } from './ink.js';
+import { POSES, stride, glance, cut, CUT, SLASH } from './poses.js';
+const cv = document.getElementById('c'), fig = samurai(), v = new InkView(cv, fig);
+const home = { yaw: .42, pit: 0, zoom: 1, y: .87 }, st = { ...home };
+function draw() {
+  const w = innerWidth, h = innerHeight, k = Math.max(1, .82 / (w / h)) / st.zoom;
+  v.size(w, h, Math.min(devicePixelRatio || 1, 2)); fig.rotation.y = st.yaw;
+  v.cam.fov = 54; v.cam.up.set(.1, 1, 0); v.cam.position.set(.05, .42 + Math.sin(st.pit) * 2, 2 * Math.cos(st.pit) * k); v.cam.lookAt(-.02, st.y, 0); v.cam.updateProjectionMatrix(); v.render();
+}
+window.view = o => { Object.assign(st, home, o); draw(); };
+draw();
+let on = 0;
+cv.onpointerdown = e => { on = 1; cv.setPointerCapture(e.pointerId); };
+cv.onpointerup = () => on = 0;
+cv.onpointermove = e => { if (!on) return; st.yaw += e.movementX * .008; st.pit = Math.max(-.1, Math.min(.9, st.pit + e.movementY * .005)); draw(); };
+cv.ondblclick = () => window.view({});
+onresize = draw;
+// quick look at a stance, correct shape, nothing saved
+window.look = n => { const V = POSES[n].view; v.show(samurai(POSES[n])); light(V); v.size(innerWidth, innerHeight, 1); v.fig.rotation.y = V.yaw; v.cam.up.set(V.tilt || .1, 1, 0); v.cam.position.set(...V.eye); v.cam.lookAt(...V.at); v.cam.fov = V.fov; v.cam.updateProjectionMatrix(); v.render(); return 1; };
+if (location.hash) setTimeout(() => look(location.hash.slice(1)));
+const light = V => { v.key.position.set(...(V.key || [2.2, 3.4, 2.8])); v.fill.intensity = V.fill || .45; };
+// flat export: same viewpoint, wider sheet of paper, nothing cropped
+window.exportArt = async (name, w, h, wide = 1.3, dx = 0, dy = 0) => {
+  const P = POSES[name], V = P.view; v.show(samurai(P)); light(V);
+  v.size(w, h, 1); v.s = 1.24 * h / 900 * .82; v.fig.rotation.y = V.yaw;
+  v.cam.up.set(V.tilt || .1, 1, 0); v.cam.position.set(...V.eye); v.cam.lookAt(...V.at);
+  v.cam.fov = 2 * Math.atan(Math.tan(V.fov * Math.PI / 360) * wide) * 180 / Math.PI; v.cam.updateProjectionMatrix();
+  v.cam.projectionMatrix.elements[8] = dx; v.cam.projectionMatrix.elements[9] = dy; v.cam.projectionMatrixInverse.copy(v.cam.projectionMatrix).invert(); v.render();
+  return JSON.stringify(await (await import('./print.js')).print(cv, 'samurai-' + name));
+};
+// the walk, every frame from the one diagonal camera of his default stance, eye close to the ground.
+// o: n frames in the loop, list which of them, save to art/walk, cam overrides. Returns [frame, hat top, lowest ink, its x, left, right, hip x]
+window.exportWalk = async ({ n = 48, list, save = false, cam = {}, size = 2100, slope = .2, turn = 0, base = 0, dir = 'walk' } = {}) => {
+  const V = { ...POSES.pocket.view, ...cam }, w = size, h = Math.round(size * 1.1), out = [], mk = (a, b) => Object.assign(document.createElement('canvas'), { width: a, height: b }); light(V);
+  const aim = () => { // set again for every frame, in case the window changes size
+  v.size(w, h, 1); v.s = 1.24 * 2930 / 900 * .82 * size / 3000;
+  v.cam.up.set(V.tilt, 1, 0); v.cam.position.set(...V.eye); v.cam.lookAt(...V.at); v.cam.fov = 2 * Math.atan(Math.tan(V.fov * Math.PI / 360) * 1.4) * 180 / Math.PI; v.cam.updateProjectionMatrix();
+  v.cam.projectionMatrix.elements[8] = -.1; v.cam.projectionMatrix.elements[9] = -.04; v.cam.projectionMatrixInverse.copy(v.cam.projectionMatrix).invert(); v.cam.updateMatrixWorld(true); };
+  window.shots = [];
+  for (const i of list || Array.from({ length: n }, (_, i) => i)) {
+    const P = turn ? glance(i / (n - 1), slope) : stride(i / n, slope); aim(); v.show(samurai(P)); v.fig.rotation.y = V.yaw; v.render(); v.fig.updateMatrixWorld(true);
+    const s = mk(1200, 1320), x = s.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(cv, 0, 0, 1200, 1320);
+    const d = x.getImageData(0, 0, 1200, 1320).data; let a = 1e9, b = 1e9, e = 0, f = 0, lx = 0; for (let y = 0; y < 1320; y++) for (let X = 0; X < 1200; X++) if (d[(y * 1200 + X) * 4 + 3] > 40) { if (X < a) a = X; if (X > e) e = X; if (y < b) b = y; if (y > f) { f = y; lx = X; } }
+    const r = v.fig.localToWorld(new v.cam.position.constructor(...P.waist)).project(v.cam); out.push([i, b, f, lx, a, e, Math.round((r.x + 1) * 600)]);
+    if (save) { const B = await new Promise(r => s.toBlob(r, 'image/webp', .84)); await fetch('http://localhost:5181/walk/' + (base + i) + '.webp', { method: 'POST', body: await B.arrayBuffer() }); } else shots.push(s);
+  }
+  return out;
+};
+
+// the slash, from the same camera as the walk but on a larger sheet, so a raised or swung sword stays in the picture.
+// the walk's sheet (1200 x 1320) is the middle of this one: it starts at (420, 462). The camera must be the one the walk was drawn with. list: numbers in SLASH
+window.exportCut = async ({ list = SLASH.map((_, i) => i), save = false, size = 2100, big = 1.7 } = {}) => {
+  const V = { ...POSES.pocket.view, tilt: .2, fov: 54.9 }, w = Math.round(size * big), h = Math.round(size * 1.1 * big), S = 1200 / size, out = [], mk = (a, b) => Object.assign(document.createElement('canvas'), { width: a, height: b }); light(V);
+  window.shots = [];
+  for (const j of list) {
+    const P = j < 0 ? stride(0, .18) : SLASH[j]();
+    v.size(w, h, 1); v.s = 1.24 * 2930 / 900 * .82 * size / 3000;
+    v.cam.up.set(V.tilt, 1, 0); v.cam.position.set(...V.eye); v.cam.lookAt(...V.at); v.cam.fov = 2 * Math.atan(Math.tan(V.fov * Math.PI / 360) * 1.4 * big) * 180 / Math.PI; v.cam.updateProjectionMatrix();
+    v.cam.projectionMatrix.elements[8] = -.1 / big; v.cam.projectionMatrix.elements[9] = -.04 / big; v.cam.projectionMatrixInverse.copy(v.cam.projectionMatrix).invert(); v.cam.updateMatrixWorld(true);
+    v.show(samurai(P)); v.fig.rotation.y = V.yaw; v.render();
+    const W = Math.round(w * S), H = Math.round(h * S), s = mk(W, H), x = s.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(cv, 0, 0, W, H);
+    const d = x.getImageData(0, 0, W, H).data; let a = 1e9, b = 1e9, e = 0, f = 0; for (let y = 0; y < H; y++) for (let X = 0; X < W; X++) if (d[(y * W + X) * 4 + 3] > 40) { if (X < a) a = X; if (X > e) e = X; if (y < b) b = y; if (y > f) f = y; }
+    const pr = p => { if (!p) return null; const q = v.fig.localToWorld(new v.cam.position.constructor(...p)).project(v.cam); return [Math.round((q.x + 1) / 2 * W), Math.round((1 - q.y) / 2 * H)]; }; v.fig.updateMatrixWorld(true);
+    out.push([j, a, b, e, f, pr(P.grip), pr(P.tip)]);
+    if (save) { const B = await new Promise(r => s.toBlob(r, 'image/webp', .9)); await fetch('http://localhost:5181/slash/' + j + '.webp', { method: 'POST', body: await B.arrayBuffer() }); } else shots.push(s);
+  }
+  return out;
+};
+// lay the shots side by side to look at them
+window.sheetOf = (list = shots, k = .25) => { const W = list[0].width * k, H = list[0].height * k, c = Object.assign(document.createElement('canvas'), { width: W * Math.min(5, list.length), height: H * Math.ceil(list.length / 5) }), x = c.getContext('2d'); x.fillStyle = '#cf2a22'; x.fillRect(0, 0, c.width, c.height); list.forEach((s, i) => { x.drawImage(s, (i % 5) * W, Math.floor(i / 5) * H, W, H); x.strokeStyle = '#000'; x.strokeRect((i % 5) * W, Math.floor(i / 5) * H, W, H); }); Object.assign(c.style, { position: 'fixed', inset: 0, width: '100vw', height: 'auto', zIndex: 9, cursor: 'default' }); document.querySelector('#look')?.remove(); c.id = 'look'; document.body.append(c); return [c.width, c.height]; };
+</script>
+</body>
+</html>

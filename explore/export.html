@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>Export the worlds</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap"><style>body{margin:0;background:#333}canvas{width:50vw;display:block;float:left}</style>
+<!-- draws the five worlds at the size the site uses. save() needs the export receiver on port 5181 -->
+<script type="module">
+import * as P from './worlds.js'; import { peaks, roofs, shrine } from './worlds2.js'; P.size.Q = 1.5;
+const load = s => new Promise((r, e) => { const i = new Image; i.onload = () => r(i); i.onerror = e; i.src = s; }), [mask, raised, eyes] = await Promise.all(['mask', 'raised', 'eyes'].map(n => load('sources/panel-' + n + '.webp')));
+await document.fonts.load('40px "Dela Gothic One"', '侍通り刀剣夜市場居酒屋一歩酒影の道無限最後法者第門墨Aa');
+const O = { dawn: P.dawn(), ink: peaks(), edo: roofs(), zine: P.zine({ mask, raised, eyes }), gates: shrine() }; document.body.append(...Object.values(O));
+window.save = async () => { const o = []; for (const n in O) { const b = await new Promise(r => O[n].toBlob(r, 'image/webp', .86)); o.push(await (await fetch('http://localhost:5181/panel-' + n + '.webp', { method: 'POST', body: await b.arrayBuffer() })).text()); } return o; }; document.body.dataset.ready = 1;
+</script>

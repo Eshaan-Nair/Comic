@@ -1,0 +1,44 @@
+<!doctype html><meta charset="utf-8"><title>Finish the walk drawings</title>
+<!-- takes the raw drawings in later/walk-raw and adds the hard shadow, ink outline, clear colour and neon edge light; run(list) needs the export receiver on port 5181 -->
+<script>
+const CROP = [20, 108, 1096, 1200], INK = '#12060b', mk = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }), load = n => new Promise((r, e) => { const i = new Image; i.onload = () => r(i); i.onerror = e; i.src = '../later/walk-raw/' + n + '.webp?' + Date.now(); });
+function finish(im, C = CROP, under) {
+  const [, , W, H] = C, k = mk(W, H), x = k.getContext('2d', { willReadFrequently: true }), put = (c, dx = 0, dy = 0) => c.drawImage(im, ...C, dx, dy, W, H); if (under) under(x);
+  const flat = (col, dx) => { const q = mk(W, H), y = q.getContext('2d'); put(y); y.globalCompositeOperation = 'source-in'; y.fillStyle = col; y.fillRect(0, 0, W, H); if (dx) { y.globalCompositeOperation = 'destination-out'; put(y, dx, Math.abs(dx) * .35); } return q; };
+  const ink = flat(INK); x.globalAlpha = .6; x.drawImage(ink, -17, 15); x.globalAlpha = 1; for (let a = 0; a < 16; a++) x.drawImage(ink, Math.cos(a / 16 * 6.2832) * 7, Math.sin(a / 16 * 6.2832) * 7);
+  x.filter = 'saturate(1.25) contrast(1.05) brightness(1.1)'; put(x); x.filter = 'none'; x.globalCompositeOperation = 'source-atop'; x.drawImage(flat('#18f0ff', 10), 0, 0); x.drawImage(flat('#ff2fa8', -10), 0, 0); return k;
+}
+const send = async (c, name, q = .86) => { const b = await new Promise(r => c.toBlob(r, 'image/webp', q)); return fetch('http://localhost:5181/him/' + name + '.webp', { method: 'POST', body: await b.arrayBuffer() }); };
+const cut = (c, w, h, sh) => { const k = mk(w, h), x = k.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, c.width, sh, 0, 0, w, h); return k; };
+window.DONE = []; window.diff = [];
+// how far down the picture the turned head changes anything
+async function neck() { const a = finish(await load(0)).getContext('2d').getImageData(0, 0, 1096, 1200).data; let low = 0; for (const n of [100, 108, 114, 119]) { const b = finish(await load(n)).getContext('2d').getImageData(0, 0, 1096, 1200).data; let y = 1199; for (; y > 0; y--) { let c = 0; for (let X = 0; X < 1096; X++) { const i = (y * 1096 + X) * 4; if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 3] - b[i + 3]) > 60) c++; } if (c > 3) break; } diff.push([n, y]); low = Math.max(low, y); } return low; }
+async function run(list, NECK) { for (const n of list) { const c = finish(await load(n)); if (n % 48 === 0 && n < 96) await send(c, n, .9); else if (n < 96) await send(cut(c, 658, 720, 1200), 'm' + n, .6); else if (n < 119) await send(cut(c, 658, Math.round(NECK * .6), NECK), 'l' + (n - 96), .65); else await send(cut(c, 1096, NECK, NECK), 'l' + (n - 96), .8); DONE.push(n); await new Promise(r => setTimeout(r, 5)); } }
+
+// the slash: drawn on a larger sheet (later/slash-raw), so the crop is wider: the walk's sheet starts at (420, 462) on it.
+const SCROP = [400, 220, 1560, 1550], loadS = n => new Promise((r, e) => { const i = new Image; i.onload = () => r(i); i.onerror = e; i.src = '../later/slash-raw/' + n + '.webp?' + Date.now(); });
+// the streak a fast blade leaves: a flat white crescent from where the blade was to where it is, fading behind it, with a neon rim
+function streak(R, i, j, fade = 1) {
+  const A = R[j], B = R[i]; if (!A || !B || !A[6] || !B[6]) return null;
+  const at = p => [p[0] - SCROP[0], p[1] - SCROP[1]], ga = at(A[5]), ta = at(A[6]), gb = at(B[5]), tb = at(B[6]);
+  const va = [ta[0] - ga[0], ta[1] - ga[1]], vb = [tb[0] - gb[0], tb[1] - gb[1]], a0 = Math.atan2(va[1], va[0]); let d = Math.atan2(vb[1], vb[0]) - a0; d = (d + 3 * Math.PI) % (2 * Math.PI) - Math.PI;
+  const la = Math.hypot(...va), lb = Math.hypot(...vb), pt = (t, k) => { const g = [ga[0] + (gb[0] - ga[0]) * t, ga[1] + (gb[1] - ga[1]) * t], a = a0 + d * t, l = (la + (lb - la) * t) * k; return [g[0] + Math.cos(a) * l, g[1] + Math.sin(a) * l]; };
+  return x => {
+    const N = 24, out = [], inn = []; for (let n = 0; n <= N; n++) { const t = n / N; out.push(pt(t, 1.04)); inn.push(pt(t, 1 - .62 * Math.pow(t, .7))); }
+    const g = x.createLinearGradient(...out[0], ...out[N]); g.addColorStop(0, 'rgba(255,250,238,0)'); g.addColorStop(.35, 'rgba(255,250,238,' + .7 * fade + ')'); g.addColorStop(1, 'rgba(255,250,238,' + fade + ')');
+    x.beginPath(); out.forEach((p, n) => n ? x.lineTo(...p) : x.moveTo(...p)); for (let n = N; n >= 0; n--) x.lineTo(...inn[n]); x.closePath(); x.fillStyle = g; x.fill();
+    x.beginPath(); out.forEach((p, n) => n ? x.lineTo(...p) : x.moveTo(...p)); x.lineWidth = 9; const e = x.createLinearGradient(...out[0], ...out[N]); e.addColorStop(0, 'rgba(24,240,255,0)'); e.addColorStop(1, 'rgba(24,240,255,' + .9 * fade + ')'); x.strokeStyle = e; x.stroke();
+    for (let n = 1; n < 4; n++) { const t = .25 + n * .2, p = pt(t, .99), q = pt(Math.max(0, t - .2), .99); x.beginPath(); x.moveTo(...p); x.lineTo(...q); x.lineWidth = 3; x.strokeStyle = 'rgba(18,6,11,' + .5 * fade + ')'; x.stroke(); }
+  };
+}
+// R: what exportCut returned. Every drawing is trimmed to its own edges; BOX says where it sits on the walk's sheet: [left, top, width, height]
+const TRAIL = { 14: [13, .5], 15: [13, .9], 16: [14, 1], 17: [15, 1], 18: [16, 1], 19: [17, .9], 20: [18, .5] }, BOX = [];
+async function runCut(R, list) {
+  for (const n of list) {
+    const tr = TRAIL[n] && streak(R, n, ...TRAIL[n]), c = finish(await loadS(n), SCROP, tr), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let a = 1e9, b = 1e9, e = 0, f = 0;
+    for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3] > 6) { if (x < a) a = x; if (x > e) e = x; if (y < b) b = y; if (y > f) f = y; }
+    a = Math.floor(a / 5) * 5; b = Math.floor(b / 5) * 5; const w = Math.ceil((e + 1 - a) / 5) * 5, h = Math.ceil((f + 1 - b) / 5) * 5, k = mk(w * .6, h * .6), x = k.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, -a * .6, -b * .6, c.width * .6, c.height * .6);
+    BOX[n] = [a + SCROP[0] - 420, b + SCROP[1] - 462, w, h]; await send(k, 's' + n, .65); DONE.push(n); await new Promise(r => setTimeout(r, 5));
+  }
+}
+</script>
