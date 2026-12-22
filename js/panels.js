@@ -76,13 +76,15 @@ window.COMIC = {};
   // GROUND: the lowest point of the foot on the ground, for each drawing. Sizes are those of the drawing sheet.
   const GROUND = [1203,1210,1218,1227,1237,1247,1261,1276,1288,1293,1292,1286,1277,1265,1252,1235,1220,1203,1186,1167,1150,1132,1116,1116,1119,1123,1125,1128,1131,1135,1138,1141,1144,1147,1150,1154,1158,1161,1165,1169,1174,1178,1183,1187,1192,1196,1200,1201,1202,1207,1212,1218,1226,1237,1248,1262,1273,1276,1276,1272,1265,1256,1245,1231,1218,1204,1189,1172,1157,1141,1126,1111,1100,1103,1106,1110,1114,1117,1121,1124,1129,1133,1137,1141,1145,1150,1154,1160,1164,1169,1175,1180,1186,1192,1195,1198], FRAMES = 96, HALF = FRAMES / 2, LOOK = 24, HIP = 638, TALL_MAN = 1031, CROP = [20, 108, 1096, 1200], NECK = 890; // above NECK is all that changes when he turns his head
   // where each drawing of the slash sits on the same sheet: left, top, width, height
-  const BOX = [[30,158,900,1065],[30,158,900,1065],[30,158,900,1065],[30,158,900,1065],[25,158,905,1065],[25,158,905,1065],[25,158,905,1065],[30,163,900,1060],[40,168,895,1055],[35,168,905,1055],[25,163,905,1060],[15,-7,915,1230],[10,-147,920,1370],[10,-197,920,1420],[10,-182,920,1405],[20,-177,910,1400],[35,-132,1075,1355],[50,78,1300,1145],[60,153,1425,1070],[60,153,1425,1070],[65,158,1420,1065],[65,158,1085,1065],[65,158,970,1065],[60,158,1035,1065],[50,158,985,1065],[45,163,950,1060]];
+  const BOX = [[30,158,900,1065],[30,158,900,1065],[30,158,900,1065],[30,158,900,1065],[30,158,900,1065],[30,158,900,1065],[25,158,905,1065],[30,163,900,1060],[40,168,895,1055],[35,163,905,1060],[25,163,905,1060],[15,-2,915,1225],[10,-147,920,1370],[10,-197,920,1420],[10,-182,920,1405],[20,-177,910,1400],[35,-132,1075,1355],[50,78,1300,1145],[60,153,1425,1070],[60,153,1425,1070],[65,158,1420,1065],[65,158,1085,1065],[65,158,970,1065],[60,158,1035,1065],[50,158,985,1065],[45,163,950,1060]];
   const art = {}, walk = [], turn = [], blade = []; let S, pose = null, playing = 0; // blade: the drawings of the slash; pose: the number of the one shown instead of the walk
+
+  const E = 10; let full = 0; // E: how far the page runs past the screen on every side
 
   /* ---------- everything that depends only on the size of the window ---------- */
   const canvas = (w, h) => Object.assign(document.createElement('canvas'), { width: Math.ceil(w), height: Math.ceil(h) });
   function setup() {
-    const w = home.clientWidth, h = home.clientHeight; if (!w || !h) return; const small = w < h, s = Math.min(devicePixelRatio || 1, 2, Math.sqrt(2.6e6 / (w * h))), g = small ? 4 : 7, line = small ? 1.6 : 2.6; cv.width = w * s; cv.height = h * s;
+    const w = home.clientWidth, h = home.clientHeight; if (!w || !h) return; const small = w < h, s = Math.min(devicePixelRatio || 1, 2, Math.sqrt(2.6e6 / (w * h))), g = small ? 4 : 7, line = small ? 1.6 : 2.6; cv.width = (w + 2 * E) * s; cv.height = (h + 2 * E) * s; full = Math.round(w * s);
     const inside = (v, a, b) => Math.min(b, Math.max(a, v)), fit = (q, im, fx, fy, zoom) => { const k = Math.min(im.width / q.box[2], im.height / q.box[3]) / zoom, W = im.width / k, H = im.height / k; return [inside(q.box[0] + q.box[2] / 2 - fx * W, q.box[0] + q.box[2] - W, q.box[0]), q.box[1] - (H - q.box[3]) * fy, W, H]; };
     const shape = (q, g) => { const P = inset(q.p, g), X = P.map(v => v[0]), Y = P.map(v => v[1]), x = Math.min(...X), y = Math.min(...Y); q.box = [x, y, Math.max(...X) - x, Math.max(...Y) - y]; q.clip = poly(inset(q.p, g + line / 2)); q.frame = poly(inset(q.p, g * .45), inset(q.p, g * .45 + line)); q.shape = inset(q.p, g + 1.4); return q; };
     const all = layout(w, h).map(q => { shape(q, g); q.im = art[q.name]; q.at = fit(q, q.im, q.fx, q.fy, q.zoom); return q; });
@@ -96,23 +98,23 @@ window.COMIC = {};
     
     // one light and one screen of dots over every world: a layer of its own, so it is never redrawn
     const tile = canvas(8, 8), tx = tile.getContext('2d'); tx.fillStyle = 'rgba(70,10,40,.1)'; for (const [x, y] of [[0, 0], [8, 0], [4, 4], [0, 8], [8, 8]]) { tx.beginPath(); tx.arc(x, y, 1.25, 0, 7); tx.fill(); }
-    paper.width = w; paper.height = h; const px = paper.getContext('2d'); px.fillStyle = px.createPattern(tile, 'repeat'); px.fillRect(0, 0, w, h);
-    const G = px.createRadialGradient(w * .5, h * .45, h * .35, w * .5, h * .5, Math.hypot(w, h) * .6); G.addColorStop(0, 'rgba(40,0,20,0)'); G.addColorStop(1, 'rgba(40,0,20,.3)'); px.fillStyle = G; px.fillRect(0, 0, w, h);
+    paper.width = w + 2 * E; paper.height = h + 2 * E; const px = paper.getContext('2d'); px.fillStyle = px.createPattern(tile, 'repeat'); px.fillRect(0, 0, paper.width, paper.height);
+    const G = px.createRadialGradient(w * .5, h * .45, h * .35, w * .5, h * .5, Math.hypot(w, h) * .6); G.addColorStop(0, 'rgba(40,0,20,0)'); G.addColorStop(1, 'rgba(40,0,20,.3)'); px.fillStyle = G; px.fillRect(0, 0, paper.width, paper.height);
     const f9 = rng(9), tears = Array.from({ length: small ? 4 : 6 }, () => ({ y: f9() * h, t: 3 + f9() * f9() * 26, x: f9() * w * .6, W: w * (.25 + f9() * .5), dx: (f9() < .5 ? -1 : 1) * (12 + f9() * 34) }));
     // the cover is printed once: panels, torn strips, title
-    const cs = s * 1.35, print = canvas(w * cs, h * cs), x = print.getContext('2d'); x.imageSmoothingQuality = 'high'; x.scale(cs, cs); x.fillStyle = INK; x.fillRect(0, 0, w, h);
+    const cs = s * 1.35, print = canvas((w + 2 * E) * cs, (h + 2 * E) * cs), x = print.getContext('2d'); x.imageSmoothingQuality = 'high'; x.scale(cs, cs); x.translate(E, E); x.fillStyle = INK; x.fillRect(-E, -E, w + 2 * E, h + 2 * E);
     for (const q of all) { x.save(); x.clip(q.clip); x.drawImage(q.im, ...q.at); x.restore(); x.fillStyle = PAPER; x.fill(q.frame, 'evenodd'); }
     x.save(); x.setTransform(1, 0, 0, 1, 0, 0); for (const t of tears) tear(x, cs, t.x, t.y, t.W, t.t, t.dx); x.restore(); words(x, cs, w, h, small);
     // while the camera moves the background is one lighter picture, with the dots and the dark pool behind him printed in
-    const q = Math.min(s, Math.sqrt(1.2e6 / (w * h))); quick.canvas.width = w * q; quick.canvas.height = h * q;
+    const q = Math.min(s, Math.sqrt(1.05e6 / (w * h))); quick.canvas.width = (w + 2 * E) * q; quick.canvas.height = (h + 2 * E) * q;
     const dark = canvas(w / 4, h / 4), dx = dark.getContext('2d'), [px0, py0, rx, ry] = small ? [.34, .82, .6, .3] : [.225, .58, .27, .62]; dx.scale(w / 4, h / 4); dx.translate(px0, py0); dx.scale(rx, ry); const dg = dx.createRadialGradient(0, 0, 0, 0, 0, 1); dg.addColorStop(0, 'rgba(14,3,24,.95)'); dg.addColorStop(.45, 'rgba(14,3,24,.6)'); dg.addColorStop(1, 'rgba(14,3,24,0)'); dx.fillStyle = dg; dx.fillRect(-9, -9, 18, 18);
-    him.height = cv.height; widen(small, false); air.width = w; air.height = h;
+    him.height = Math.round(h * s); widen(small, false); air.width = w; air.height = h;
     const z0 = small ? h * .05 : h * .115; boom.width = z0 * 3.3 * s; boom.height = z0 * 2 * s; boom.style.width = z0 * 3.3 + 'px'; const bc = boom.getContext('2d'); bc.scale(s, s); letter(bc, s, 'ドン', z0 * 1.65, z0, z0, -.12, { fill: '#e6ff2b', dot: '#ff8a2c', edge: .2 });
     S = { w, h, s, q, small, all, man, print, doors, dark }; calm = false; labels();
   }
 
   // his canvas is only as wide as he needs: half the page, and more while he swings the sword
-  function widen(small, more) { const n = small ? cv.width : Math.round(cv.width * (more ? .64 : .5)); if (him.width === n) return; him.width = n; him.style.width = n / cv.width * 100 + '%'; }
+  function widen(small, more) { const n = small ? full : Math.round(full * (more ? .64 : .5)); if (him.width === n) return; him.width = n; him.style.width = n / full * 100 + '%'; }
 
   // panels you can press, on the page they belong to, so they travel with the camera
   function press(q, i, tx, ty, picture) {
@@ -130,7 +132,35 @@ window.COMIC = {};
   /* ---------- the camera ---------- */
   const sheets = [...document.querySelectorAll('.sheet')], him = $('#him'), hc = him.getContext('2d'), paper = $('#paper'), pool = $('#pool'), boom = $('#boom'), air = $('#air'), ac = air.getContext('2d');
   // one torn strip of the page, slipped sideways with its colours out of register
-  function tear(c, s, x, y, W, t, dx) { const cv = c.canvas; x = Math.round(x * s); y = Math.round(y * s); W = Math.round(W * s); t = Math.max(1, Math.round(t * s)); dx = Math.round(dx * s); if (y + t < 0 || y > cv.height || x > cv.width || x + W < 0) return; c.drawImage(cv, x, y, W, t, x + dx, y, W, t); c.globalCompositeOperation = 'screen'; c.fillStyle = 'rgba(25,195,220,.55)'; c.fillRect(x + dx, y, W * .4, Math.max(1, t * .16)); c.fillStyle = 'rgba(255,47,125,.55)'; c.fillRect(x + dx + W * .5, y + t * .84, W * .5, Math.max(1, t * .16)); c.globalCompositeOperation = 'source-over'; }
+  function tear(c, s, x, y, W, t, dx) { const cv = c.canvas; x = Math.round(x * s); y = Math.round(y * s); W = Math.round(W * s); t = Math.max(1, Math.round(t * s)); dx = Math.round(dx * s); if (y + t < 0 || y > cv.height || x > cv.width || x + W < 0) return; c.drawImage(cv, x, y, W, t, x + dx, y, W, t); c.globalCompositeOperation = 'screen'; c.fillStyle = 'rgba(255,192,46,.55)'; c.fillRect(x + dx, y, W * .4, Math.max(1, t * .16)); c.fillStyle = 'rgba(255,47,125,.55)'; c.fillRect(x + dx + W * .5, y + t * .84, W * .5, Math.max(1, t * .16)); c.globalCompositeOperation = 'source-over'; }
+
+  /* ---------- how one world opens into the next: a different way each time ----------
+     drawn inside the panel that is growing. q: the panel, z: how far the step has come (0 to 1) */
+  const RUSH = [[INK, PAPER, '#e01f2d'], ['#ff2fa8', '#c46bff', '#ffd35a'], [INK, '#e6ff2b', PAPER], [INK, '#ffd35a', '#e01f2d'], [INK, INK, INK]];
+  const CROSS = [
+    (c, q, z) => { // ink runs in from the edges, then drains away
+      const [x, y, W, H] = q.box, a = Math.sin(Math.PI * Math.min(1, z / .86)) ** 1.3, g = rng(41), L = Math.max(W, H); c.fillStyle = INK; c.beginPath();
+      for (let j = 0; j < 30; j++) { const t = j / 30 * 4, k = Math.floor(t), f = t - k, X = x + W * [f, 1, 1 - f, 0][k], Y = y + H * [0, f, 1, 1 - f][k], r = L * (.05 + g() * .13) * a; c.moveTo(X + r, Y); c.arc(X, Y, r, 0, 7); // blots on the edge, drops thrown towards the middle
+        for (let n = 0; n < 3; n++) { const u = (.15 + g() * .5) * a, X2 = lerp(X, x + W / 2, u) + (g() - .5) * W * .1, Y2 = lerp(Y, y + H / 2, u) + (g() - .5) * H * .1, e = L * (.003 + g() * .014) * a; c.moveTo(X2 + e, Y2); c.arc(X2, Y2, e, 0, 7); } } c.fill();
+    },
+    (c, q, z) => { // the power is out; the signs stutter, then the whole street comes on
+      const on = [[.1, 0], [.3, .82], [.35, .25], [.42, .78], [.46, .1], [.5, .6], [.53, .05], [.57, .34]], d = z < .1 ? z / .1 * .82 : (on.find(v => z < v[0]) || [0, 0])[1]; if (d <= 0) return; const [x, y, W, H] = q.box; c.fillStyle = `rgba(8,2,26,${d})`; c.fillRect(x - 9, y - 9, W + 18, H + 18);
+      if (z > .16) { const u = H * .3, X = x + W * .5, Y = y + H * .5; c.font = `${u}px ${FACE}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; for (const [b, col] of d > .5 ? [[.03, 'rgba(255,47,168,.35)']] : [[.2, 'rgba(255,47,168,.2)'], [.1, 'rgba(255,47,168,.4)'], [.035, '#ffc4ea']]) { c.lineWidth = u * b; c.strokeStyle = col; c.strokeText('夜', X, Y); } c.textAlign = 'start'; }
+    },
+    null, // torn paper: see ripped() and scraps()
+    (c, q, z) => { // two doors stand shut, then part
+      const a = step(.02, .16, z) * (1 - step(.3, .86, z)); if (a <= 0) return; const [x, y, W, H] = q.box, X = x + W / 2, l = W / 2 + 4;
+      for (const m of [-1, 1]) { c.save(); c.translate(X + m * l * (1 - a), y - 4); c.scale(m, 1); c.fillStyle = '#b3122a'; c.fillRect(0, 0, l, H + 8); c.fillStyle = '#7c0620'; for (let j = 1; j < 5; j++) c.fillRect(l * j / 5, 0, l * .02, H); c.fillStyle = INK; for (const v of [.14, .5, .86]) c.fillRect(0, H * v - H * .035, l, H * .07); c.fillRect(0, 0, l * .035, H + 8); c.fillStyle = '#ffd35a'; c.beginPath(); for (const v of [.14, .5, .86]) for (let j = 0; j < 5; j++) { const r = H * .016, u = l * (.1 + j * .2); c.moveTo(u + r, H * v); c.arc(u, H * v, r, 0, 7); } c.fill(); c.beginPath(); c.arc(0, H * .5, H * .15, -1.5708, 1.5708); c.fill(); c.lineWidth = H * .014; c.strokeStyle = INK; c.stroke(); c.restore(); }
+    }
+  ];
+  // the page rips open round the panel: a ragged paper edge that grows as the hole does. k: how large the page is drawn just now
+  function ripped(c, q, z, k) {
+    const amp = Math.sin(Math.PI * Math.min(1, z * 1.1)) * 62 / k, out = [], g = rng(77), P = q.p, mid = [0, 1].map(n => P.reduce((m, v) => m + v[n], 0) / P.length); if (amp < .2) return;
+    for (const r of [1.35, 1]) { const o = []; P.forEach((a, i) => { const b = P[(i + 1) % P.length]; for (let j = 0; j < 22; j++) { const t = j / 22, x = lerp(a[0], b[0], t), y = lerp(a[1], b[1], t), l = Math.hypot(x - mid[0], y - mid[1]), e = amp * r * (.35 + g() * .8); o.push([x + (x - mid[0]) / l * e, y + (y - mid[1]) / l * e]); } }); out.push(o); }
+    c.fillStyle = 'rgba(18,6,11,.75)'; c.fill(poly(out[0])); c.fillStyle = PAPER; c.fill(poly(out[1]));
+  }
+  // bits of the torn page, flying past
+  function scraps(c, s, w, h, z) { const a = (z - .08) / .8; if (a <= 0 || a >= 1) return; const g = rng(313); for (let j = 0; j < 16; j++) { const an = g() * 6.283, d = (.12 + a * (.5 + g() * .9)) * w * .62, r = w * (.008 + g() * .022) * (.5 + a), t = g() * 6 + a * (g() - .5) * 9; c.setTransform(s, 0, 0, s, s * (w * .6 + Math.cos(an) * d + E), s * (h * .45 + Math.sin(an) * d * .7 + E)); c.rotate(t); c.beginPath(); for (let n = 0; n < 6; n++) c.lineTo(Math.cos(n * 1.047) * r * (.6 + g() * .7), Math.sin(n * 1.047) * r * (.5 + g() * .6)); c.closePath(); c.fillStyle = INK; c.lineWidth = 5; c.strokeStyle = INK; c.stroke(); c.fillStyle = ['#e6ff2b', PAPER, PAPER, '#e01f2d'][j % 4]; c.fill(); } }
 
   let busy = false; // while things move, keep the words as ready-made layers and draw a little faster; at rest, everything is drawn at full quality
   // P: how deep into the comic, look: how far he has turned his head, age: milliseconds since his foot landed
@@ -140,19 +170,20 @@ window.COMIC = {};
     // grow door i until its window is the screen
     const k = d ? Math.exp(z * Math.log(d.k)) : 1, t = d ? (1 - 1 / k) / (1 - 1 / d.k) : 0, M = { k, x: w / 2 - lerp(w / 2, d?.x, t) * k, y: h / 2 - lerp(h / 2, d?.y, t) * k }; if (!d) { M.x = M.y = 0; }
     if (age < 420) { const j = Math.exp(-age / 95) * Math.cos(age / 24) * h * .02; M.y += j; M.x += j * .35; } // the page jolts under his foot
-    const into = (M, d) => ({ k: M.k / d.k, x: M.x + M.k * (d.x - w / 2 / d.k), y: M.y + M.k * (d.y - h / 2 / d.k) }), use = M => c.setTransform(s * M.k, 0, 0, s * M.k, s * M.x, s * M.y), cover = im => { const r = Math.max(w / im.width, h / im.height) * 1.03, W = im.width * r, H = im.height * r, f = HEART[Object.keys(art).find(n => art[n] === im)]; return [Math.min(0, Math.max(w - W, w / 2 - f * W)), (h - H) * .5, W, H]; };
+    const into = (M, d) => ({ k: M.k / d.k, x: M.x + M.k * (d.x - w / 2 / d.k), y: M.y + M.k * (d.y - h / 2 / d.k) }), use = M => c.setTransform(s * M.k, 0, 0, s * M.k, s * (M.x + E), s * (M.y + E)), cover = im => { const r = Math.max((w + 2 * E) / im.width, (h + 2 * E) / im.height) * 1.02, W = im.width * r, H = im.height * r, f = HEART[Object.keys(art).find(n => art[n] === im)]; return [Math.min(-E, Math.max(w + E - W, w / 2 - f * W)), (h - H) * .5, W, H]; };
     // the panel that holds page n + 1; its picture slides from sitting in the panel to filling the screen
     const door = (M, n, o, deep) => {
       const q = doors[n]; if (!q) return; use(M); const C = cover(q.im), B = [(C[0] - M.x) / M.k, (C[1] - M.y) / M.k, C[2] / M.k, C[3] / M.k], N = into(M, q);
+      const fx = !still && n === i && z > .02 && z < .98; if (fx && n === 2) ripped(c, q, z, M.k);
       if (q.edge) { c.fillStyle = INK; c.fill(q.edge); } c.save(); c.clip(q.clip); c.drawImage(q.im, ...q.at.map((v, j) => lerp(v, B[j], o)));
       if (deep && o > .02) { c.globalAlpha = Math.min(1, o * 1.6); door(N, n + 1, 0, false); c.globalAlpha = 1; use(M); }
-      c.restore(); c.fillStyle = PAPER; c.fill(q.frame, 'evenodd');
+      if (fx) CROSS[n]?.(c, q, z); c.restore(); c.fillStyle = PAPER; c.fill(q.frame, 'evenodd');
     };
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.fillStyle = INK; c.fillRect(0, 0, cv.width, cv.height); c.imageSmoothingQuality = busy ? 'low' : 'high'; const o = step(.08, .97, z);
     if (!i) {
-      use(M); c.drawImage(print, 0, 0, w, h); if (z > .001) { c.globalAlpha = step(0, .1, z); door(M, 0, o, true); c.globalAlpha = 1; }
+      use(M); c.drawImage(print, -E, -E, w + 2 * E, h + 2 * E); if (z > .001) { c.globalAlpha = step(0, .1, z); door(M, 0, o, true); c.globalAlpha = 1; }
     } else { const im = doors[i - 1].im; use(M); c.drawImage(im, ...cover(im)); door(M, i, o, true); }
-    const rush = Math.sin(Math.PI * z); if (rush > .25 && !still) { c.setTransform(1, 0, 0, 1, 0, 0); const f = rng(1 + Math.floor(z * 14) * 97 + i * 11); for (let j = 0; j < 9; j++) { c.fillStyle = ['#19c3dc', '#ff2f7d', PAPER, INK, '#e6ff2b'][j % 5]; c.globalAlpha = .75 * rush; c.fillRect(f() * w * .8 * s, f() * h * s, w * (.12 + f() * .4) * s, (1.5 + f() * f() * 9) * s); } c.globalAlpha = 1; }
+    if (i === 2 && !still) scraps(c, s, w, h, z); const rush = Math.sin(Math.PI * z) * (i === 1 ? 1 : .55); if (rush > .25 && !still) { c.setTransform(1, 0, 0, 1, 0, 0); const f = rng(1 + Math.floor(z * 14) * 97 + i * 11); for (let j = 0; j < 9; j++) { c.fillStyle = RUSH[i][j % 3]; c.globalAlpha = .75 * rush; c.fillRect(f() * w * .8 * s, f() * h * s, w * (.12 + f() * .4) * s, (1.5 + f() * f() * 9) * s); } c.globalAlpha = 1; }
 
     figure(P, look);
     const deep = lerp(i ? PAGES[i - 1].pool : .25, PAGES[i]?.pool ?? 0, z); // a pool of ink behind him where the world is busy
@@ -163,7 +194,14 @@ window.COMIC = {};
     // the words ride on their pages
     const ride = (el, M, a) => { const on = a > .01; el.style.visibility = on ? 'visible' : 'hidden'; if (on) { el.style.opacity = a; el.style.transform = `translate(${M.x}px,${M.y}px) scale(${M.k})`; } };
     ride($('#pages'), M, i ? 0 : 1 - step(.12, .4, z)); sheets.forEach((el, j) => { j++; ride(el, j === i ? M : j === i + 1 ? into(M, d) : M, j === i ? 1 - step(.12, .42, z) : j === i + 1 ? step(.12, .5, z) : 0); });
-    const on = z > .8 ? i + 1 : z < .25 ? i : -1; if (on !== paint.on) { paint.on = on; sheets.forEach((e, j) => e.classList.toggle('on', j + 1 === on)); $('#pages').classList.toggle('on', !on); }
+    const on = z > .8 ? i + 1 : z < .25 ? i : -1; if (on !== paint.on) { paint.on = on; if (on >= 0) home.dataset.world = on; sheets.forEach((e, j) => e.classList.toggle('on', j + 1 === on)); $('#pages').classList.toggle('on', !on); }
+  }
+
+  // the light of each world falls on the side of him that faces it: one wash of colour, only where he is
+  const LIGHT = [[255, 120, 50, .5], [255, 206, 120, .5], [214, 80, 255, .5], [222, 255, 50, .34], [255, 176, 20, .5]], both = canvas(CROP[2], CROP[3]), bc2 = both.getContext('2d'); // last number: how strong
+  function light(P, from, to) {
+    const i = Math.min(LAST, Math.floor(P)), t = P - i, b = LIGHT[Math.min(LAST, i + 1)], col = LIGHT[i].map((v, n) => n < 3 ? Math.round(lerp(v, b[n], t)) : lerp(v, b[n], t)), rgb = col.slice(0, 3).join(), g = hc.createLinearGradient(from, 0, to, 0);
+    g.addColorStop(0, `rgba(${rgb},0)`); g.addColorStop(1, `rgba(${rgb},${col[3]})`); hc.globalCompositeOperation = 'source-atop'; hc.fillStyle = g; hc.fillRect(from, 0, him.width - from, him.height); hc.globalCompositeOperation = 'source-over';
   }
 
   // him, over the words as well: same ink, same paper, always on the bottom edge
@@ -172,9 +210,10 @@ window.COMIC = {};
     let m = n, back = 0; while (!walk[m] && back++ < FRAMES) m = (m + FRAMES - 1) % FRAMES; const im = walk[m]; if (!im) return;
     const X = (man.x * w * lerp(1, small ? .86 : .9, step(0, 1, P)) - HIP * f + CROP[0] * f) * s, Y = (h * 1.004 - (m === n ? low : GROUND[m]) * f + CROP[1] * f) * s, W = CROP[2] * f * s, H = CROP[3] * f * s;
     if (pose != null && Math.abs(P - Math.round(P)) > .004) { pose = null; playing++; } widen(small, pose != null); // he walked on: the sword is away
-    if (pose != null) { const [l, t, bw, bh] = BOX[pose], g = f * s; hc.clearRect(0, 0, him.width, him.height); hc.imageSmoothingQuality = 'high'; hc.drawImage(blade[pose], X + (l - CROP[0]) * g, Y + (t - CROP[1]) * g, bw * g, bh * g); return; }
+    if (pose != null) { const [l, t, bw, bh] = BOX[pose], g = f * s; hc.clearRect(0, 0, him.width, him.height); hc.imageSmoothingQuality = 'high'; hc.drawImage(blade[pose], X + (l - CROP[0]) * g, Y + (t - CROP[1]) * g, bw * g, bh * g); light(P, X + 560 * g, X + 960 * g); return; }
     hc.clearRect(0, 0, him.width, him.height); hc.imageSmoothingQuality = busy ? 'low' : 'high';
-    if (head) { const q = NECK / CROP[3]; hc.drawImage(head, X, Y, W, H * q); hc.drawImage(im, 0, im.height * q, im.width, im.height * (1 - q), X, Y + H * q, W, H * (1 - q)); } else hc.drawImage(im, X, Y, W, H);
+    let on = im; if (head) { const q = NECK / CROP[3], [, , bw, bh] = CROP; bc2.clearRect(0, 0, bw, bh); bc2.drawImage(head, 0, 0, bw, bh * q); bc2.drawImage(im, 0, im.height * q, im.width, im.height * (1 - q), 0, bh * q, bw, bh * (1 - q)); on = both; }
+    hc.drawImage(on, X, Y, W, H); light(P, X + W * .5, X + W * .88);
   }
   // his foot lands: one shout, printed over everything, just past his toes
   function shout(P) {
@@ -190,13 +229,13 @@ window.COMIC = {};
   // each world keeps breathing. X, Y: a spot in the picture (1600 x 760) on the screen
   const ALIVE = [
     (c, t, w, h) => { const d = S.all.find(q => q.name === 'dawn'); c.save(); c.clip(d.clip); drift(c, t, w * .5, h, 24, ['#ffdf9a', '#ff9aa8', '#e6ff2b'], -1, 1); c.restore(); },
-    (c, t, w, h, X, Y, k) => { drift(c, t, w, h, 22, [PAPER, '#ff1f3d', INK, '#ff8a3c'], -1.4, .7, 6); scrawl(c, t, X, Y, k, Array.from({ length: 6 }, (_, i) => [470 + i * 22, 60, 458 + i * 22, 128]), '#ff1f3d', 5); },
-    (c, t, w, h, X, Y, k) => { drift(c, t, w, h, 26, ['#ffd35a', '#ff5a3c', '#ff2f6a'], .8, -1.5, 3.6); scrawl(c, t, X, Y, k, [[1268, 560, 1420, 480], [1262, 580, 1414, 500]], '#18f0ff', 7);
+    (c, t, w, h, X, Y, k) => { drift(c, t, w, h, 22, [PAPER, '#ff1f3d', INK, '#ff5a4a'], -1.4, .7, 6); scrawl(c, t, X, Y, k, Array.from({ length: 6 }, (_, i) => [470 + i * 22, 60, 458 + i * 22, 128]), '#ff1f3d', 5); },
+    (c, t, w, h, X, Y, k) => { drift(c, t, w, h, 26, ['#ffd35a', '#c46bff', '#ff2fa8'], .8, -1.5, 3.6); scrawl(c, t, X, Y, k, [[1268, 560, 1420, 480], [1262, 580, 1414, 500]], '#ff2fa8', 7);
       for (const [x, y, W, H, j] of [[300, 250, 84, 242, 1], [1290, 190, 86, 247, 2], [596, 420, 60, 121, 3]]) { const n = Math.floor(t * 12), q = rng(j * 999 + Math.floor(n / 30))(); if (n % 30 < 7 && q < .6 && (n * j) % 3 < 2) { c.fillStyle = 'rgba(18,4,20,.72)'; c.fillRect(X(x), Y(y), W * k, H * k); } } },
     (c, t, w, h, X, Y, k) => { const g = rng(5 + Math.floor(t * 7)), J = () => (g() - .5) * 9, pen = (P, col, lw) => { c.strokeStyle = col; c.lineWidth = lw * k; c.lineCap = c.lineJoin = 'round'; c.beginPath(); P.forEach(([x, y], j) => { const a = X(x + J()), b = Y(y + J()); j ? c.lineTo(a, b) : c.moveTo(a, b); }); c.stroke(); };
-      pen([[745, 82], [770, 14], [812, 66], [858, 4], [894, 60], [946, 12], [962, 80], [745, 82]], '#ff2fa8', 7); pen([[1386, 326], [1584, 504]], '#e6ff2b', 9); pen([[1584, 316], [1396, 514]], '#e6ff2b', 9); pen(Array.from({ length: 27 }, (_, j) => [900 + Math.cos(j / 24 * 6.283) * 268, 290 + Math.sin(j / 24 * 6.283) * 207]), '#18f0ff', 5); pen([[60, 330], [390, 270]], '#ff1f3d', 7);
+      pen([[745, 82], [770, 14], [812, 66], [858, 4], [894, 60], [946, 12], [962, 80], [745, 82]], '#e6ff2b', 7); pen([[1386, 326], [1584, 504]], '#e6ff2b', 9); pen([[1584, 316], [1396, 514]], '#e6ff2b', 9); pen(Array.from({ length: 27 }, (_, j) => [900 + Math.cos(j / 24 * 6.283) * 268, 290 + Math.sin(j / 24 * 6.283) * 207]), '#ff1f3d', 5); pen([[60, 330], [390, 270]], '#ff1f3d', 7);
       for (let j = 0; j < 60; j++) { c.fillStyle = g() < .5 ? '#fbf1e0' : INK; c.globalAlpha = .7; c.fillRect(g() * w, g() * h, 1 + g() * 3, 1 + g() * 3); } c.globalAlpha = 1; },
-    (c, t, w, h, X, Y, k) => { drift(c, t, w, h, 34, ['#fff0c2', '#ffd35a', '#ff2f6a', '#e6ff2b'], .7, -1.6, 4.4); scrawl(c, t, X, Y, k, [[60, 196, 300, 142], [74, 214, 290, 164]], '#ff1f3d', 7); }
+    (c, t, w, h, X, Y, k) => { drift(c, t, w, h, 34, ['#fffbe6', '#ffd35a', '#e01f2d', '#fff0b8'], .7, -1.6, 4.4); scrawl(c, t, X, Y, k, [[60, 196, 300, 142], [74, 214, 290, 164]], '#ff1f3d', 7); }
   ];
   let beat = 0, wiped = false;
   function breathe() {
@@ -258,8 +297,13 @@ window.COMIC = {};
     if (cutting() || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key, on = document.activeElement?.matches('a, button'), by = k === 'ArrowDown' || k === 'PageDown' || k === ' ' && !on && !e.shiftKey ? 1 : k === 'ArrowUp' || k === 'PageUp' || k === ' ' && !on ? -1 : 0;
     if (by) { e.preventDefault(); if (!jump) go(page() + by); } else if (k === 'Home' || k === 'End') { e.preventDefault(); go(k === 'End' ? LAST : 0); }
   });
+  // depth: the page leans away from the pointer, he leans towards it, the petals in front move most
+  let lx = 0, ly = 0, gx = 0, gy = 0, leaning = 0; const root = document.documentElement.style;
+  const lean = () => { leaning = 0; if (cutting()) return; lx += (gx - lx) * .09; ly += (gy - ly) * .09; if (Math.abs(gx - lx) + Math.abs(gy - ly) < .004) { lx = gx; ly = gy; } root.setProperty('--mx', lx.toFixed(4)); root.setProperty('--my', ly.toFixed(4)); if (lx !== gx || ly !== gy) leaning = requestAnimationFrame(lean); };
+  const leanTo = (x, y) => { gx = x; gy = y; if (!leaning) leaning = requestAnimationFrame(lean); };
+  addEventListener('pointermove', e => { if (moving && e.pointerType === 'mouse' && S) leanTo(e.clientX / S.w * 2 - 1, e.clientY / S.h * 2 - 1); }, { passive: true }); document.addEventListener('pointerleave', () => leanTo(0, 0));
   const sw = $('#motion'), label = () => { sw.setAttribute('aria-pressed', moving); sw.textContent = 'Motion ' + (moving ? 'on' : 'off'); document.body.classList.toggle('moving', moving); $('#cue').textContent = moving ? 'Scroll to take a step' : 'Scroll to read'; };
-  sw.onclick = () => { moving = !moving; localStorage.setItem('motion', moving ? 'on' : 'off'); jump = null; at = Math.round(want()); flying = false; calm = false; label(); need(at, true); wake(); breathe(); };
+  sw.onclick = () => { moving = !moving; localStorage.setItem('motion', moving ? 'on' : 'off'); if (!moving) leanTo(0, 0); jump = null; at = Math.round(want()); flying = false; calm = false; label(); need(at, true); wake(); breathe(); };
   sheets.forEach((el, i) => el.addEventListener('focusin', () => { if (!jump && Math.round(at) !== i + 1) go(i + 1); }));
 
   /* ---------- load, then start ---------- */

@@ -7,8 +7,8 @@
   function snap() {
     const $ = id => document.getElementById(id), wall = $('wall'), him = $('him'), sheet = document.querySelector('.sheet.on'); hims = [];
     for (const h of halves) {
-      const page = document.createElement('canvas'), man = document.createElement('canvas'), c = page.getContext('2d'), words = sheet.cloneNode(true); page.width = wall.width; page.height = wall.height; man.width = him.width; man.height = him.height; man.style.width = him.style.width;
-      c.drawImage(wall, 0, 0); for (const k of [$('air'), $('paper')]) c.drawImage(k, 0, 0, page.width, page.height); man.getContext('2d').drawImage(him, 0, 0); hims.push(man); words.querySelectorAll('.page').forEach(e => e.remove());
+      const page = document.createElement('canvas'), man = document.createElement('canvas'), c = page.getContext('2d'), words = sheet.cloneNode(true); page.width = wall.width; page.height = wall.height; page.className = 'wide'; man.className = 'man'; man.width = him.width; man.height = him.height; man.style.width = him.style.width;
+      c.drawImage(wall, 0, 0); const e = 10 * page.width / (innerWidth + 20); c.drawImage($('air'), e, e, page.width - 2 * e, page.height - 2 * e); c.drawImage($('paper'), 0, 0, page.width, page.height); // the page runs 10 pixels past the screen man.getContext('2d').drawImage(him, 0, 0); hims.push(man); words.querySelectorAll('.page').forEach(e => e.remove());
       h.replaceChildren(page, $('pool').cloneNode(), words, man, $('tools').cloneNode(true));
     }
   }

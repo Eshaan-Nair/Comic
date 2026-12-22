@@ -138,6 +138,16 @@ export function body(K, P) {
     new THREE.Matrix4().makeRotationY(ang).multiply(new THREE.Matrix4().makeTranslation(0, -.03, .135 + .024 * Math.abs(Math.sin(ang)))).multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(-tilt, 0, roll))));
   skirt(0, .2, 4, .05); skirt(.72, .82, 5, .064, .1); skirt(-.72, .34, 5, .064, -.12); if (!P.pocket) { skirt(1.5, .5, 5, .07); skirt(-1.5, .52, 5, .07); } if (P.loose) { if (!P.pocket) { skirt(2.35, .35, 5, .066, .06); skirt(-2.35, .35, 5, .066, -.06); } skirt(Math.PI, .3, P.pocket ? 3 : 4, .06); }
 
+  // his crest, one large sign on his back, turned to the reader: a sun cut in two along the line of his blade, the halves slipped apart
+  const crest = g => {
+    const at = [-.05, .062, -.178], tip = [.08, Math.PI + .42, 0], R = .128, T = -.62, put = (m, geo, z = 0, r = 0) => { geo.rotateZ(r); geo.translate(0, 0, z); add(g, m, geo, at, tip); };
+    const disc = cyl(R, R * 1.05, .03, 56); disc.rotateX(H90); put('dark', disc); put('gold', ring(R, .0085, 64), .015);
+    const half = q => { const p = []; for (let i = 0; i <= 36; i++) { const a = Math.PI * i / 36; p.push([Math.cos(a) * .09 + q * .016, Math.sin(a) * .09 * q + q * .012]); } return blade(p, .016, .0015); };
+    put('neon', half(1), .02, T); // the upper half is whole, the lower one sinks into bars
+    let y = -.017; for (const h of [.021, .015, .011, .007]) { const w = v => Math.sqrt(Math.max(0, .09 * .09 - (v + .012) ** 2)), t = y, b = y - h; put('neon', blade([[-w(t) - .022, t], [w(t) - .022, t], [w(b) - .022, b], [-w(b) - .022, b]], .016, .001), .02, T); y = b - .0085; }
+    put('bone', blade([[-.165, -.007], [.13, -.009], [.185, -.003], [.13, .001], [-.165, -.001]], .012, .001), .03, T);
+  };
+
   /* torso */
   const ch = part(v('chest'), v('neck').sub(v('waist')), V(Math.sin(P.twist), 0, Math.cos(P.twist)));
   add(ch, 'suit', loft([[-.27, .14, .108], [-.18, .142, .108], [-.05, .168, .12], [.09, .185, .124], [.18, .165, .105], [.24, .07, .07]]));
@@ -152,10 +162,7 @@ export function body(K, P) {
     bolt(ch, s * .152, .14, .122, [H90, 0, -s * .7], .008); bolt(ch, s * .04, .148, .154, undefined, .007); bolt(ch, s * .138, -.005, .117, [H90, 0, -s * .7], .008);
     for (let i = 0; i < 5; i++) add(ch, P.loose ? (i % 2 ? 'bone' : 'navy') : 'dark', plate({ h: .03, w: .07, R: .11, t: .014, bev: .3, ny: 6 }), [s * (.165 - i * .009 + (P.loose ? .022 : 0)), .03 - i * .034, -.004], [0, s * 1.6, 0]);
     trim(ch, 'navy', { h: .23, w: .09, w2: .06, R: .17, t: .024, bev: .14, cut: .1 }, [s * .085, .17, -.112], [.08, Math.PI - s * .3, 0]);
-    if (P.loose) { // family crest on the back plates: two crossed swords in a ring
-      const p = [s * .092, .075, -.147], r = [.1, Math.PI - s * .32, 0]; add(ch, 'dark', cyl(.05, .05, .01, 36), p, [r[0] + H90, 0, -r[1]]); const m = [r[0], r[1], 0];
-      add(ch, 'gold', ring(.047, .006), p, m); for (const q of [-1, 1]) { const b = blade([[-.0045, -.036], [.0045, -.036], [.0045, .026], [0, .038], [-.0045, .026]], .02 + q * .002, .001); b.rotateZ(q * .75); add(ch, 'bone', b, p, m); }
-    } else add(ch, 'steel', cyl(.028, .036, .13, 16), [s * .07, .05, -.165], [.15, 0, s * .12]); if (!P.loose) add(ch, 'dark', cyl(.037, .03, .03, 16), [s * .064, -.03, -.178], [.15, 0, s * .12]);
+    if (P.loose) { if (s > 0) crest(ch); } else add(ch, 'steel', cyl(.028, .036, .13, 16), [s * .07, .05, -.165], [.15, 0, s * .12]); if (!P.loose) add(ch, 'dark', cyl(.037, .03, .03, 16), [s * .064, -.03, -.178], [.15, 0, s * .12]);
   }
   add(ch, 'dark', plate({ h: .24, R: .16, t: .026, keel: .02, bev: .2, shape: q => .03 - q * .015 }), [0, .15, .124], [-.05, 0, 0]);
   for (let i = 0; i < 3; i++) add(ch, 'glow', blade([[-.017 + i * .002, .008], [0, -.002], [.017 - i * .002, .008], [.017 - i * .002, .002], [0, -.009], [-.017 + i * .002, .002]], .006, .0008), [0, .085 - i * .026, .176]);

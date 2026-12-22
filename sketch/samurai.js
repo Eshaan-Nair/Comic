@@ -6,7 +6,7 @@ import { POSE, kit, body } from './body.js';
 export const MATS = {
   navy: [0x2f58a6, 0x1a2a66], dark: [0x474a66, 0x232238], suit: [0x3d3d54, 0x1e1b2e], bone: [0xefe2c6, 0xae9689], red: [0xd3182b, 0x7c0d2a],
   gold: [0xd29a3c, 0x7d4a2a], steel: [0xe6e6e0, 0x8e93a6], cloth: [0x8494bd, 0x3d477c], rag: [0xd2c8bb, 0x7d7488], wrap: [0x474a63, 0x252640],
-  cord: [0xd3182b, 0x7c0d2a], straw: [0xe9d7ab, 0xa5805f], under: [0x6b4a3c, 0x3a2530], glow: [0xff5a36, 0xff5a36]
+  cord: [0xd3182b, 0x7c0d2a], straw: [0xe9d7ab, 0xa5805f], under: [0x6b4a3c, 0x3a2530], glow: [0xff5a36, 0xff5a36], neon: [0x18f0ff, 0x18f0ff] // neon: his own light, nobody else on the site has this colour
 };
 const S = Math.sin, C = Math.cos, hash = n => { const x = S(n * 127.1) * 43758.5; return x - Math.floor(x); };
 const wob = x => { const i = Math.floor(x), f = x - i, t = f * f * (3 - 2 * f); return hash(i) * (1 - t) + hash(i + 1) * t; };
@@ -54,7 +54,7 @@ export function samurai(P = POSE) {
   hh('navy', loft([[-.102, .02, .018, 0, .07, 2.6], [-.088, .04, .034, 0, .066, 2.6], [-.05, .06, .05, 0, .056, 2.6], [-.012, .068, .054, 0, .05, 2.6], [.006, .069, .048, 0, .046, 2.6]]));
   hh('bone', plate({ h: .05, R: .06, t: .012, keel: .024, bev: .2, shape: q => .016 + .02 * q }), [0, .006, .102], [.24, 0, 0]);
   for (const s of [-1, 1]) {
-    hh('glow', blade([[.011, -.003], [.05, .012], [.053, .005], [.042, -.005], [.015, -.009]], .006, .001), [0, .026, .0955], [-.04, s * .42, 0], [s, 1, 1]);
+    hh('neon', blade([[.011, -.003], [.05, .012], [.053, .005], [.042, -.005], [.015, -.009]], .006, .001), [0, .026, .0955], [-.04, s * .42, 0], [s, 1, 1]);
     hh('dark', blade([[.002, .006], [.056, .023], [.066, .034], [.056, .046], [0, .03]], .02, .004), [0, .024, .092], [-.1, s * .42, 0], [s, 1, 1]);
     hh('bone', blade([[0, 0], [.034, .01], [.046, -.012], [.03, -.044], [.008, -.05]], .008, .002), [s * .036, -.02, .092], [0, s * .85, 0], [s, 1, 1]);
     for (let i = 0; i < 3; i++) hh('gold', box(.026 - i * .003, .004, .012), [s * .02, -.06 - i * .011, .112 - i * .003], [0, s * .45, s * .28]);
@@ -64,13 +64,16 @@ export function samurai(P = POSE) {
   // head cloth: overlapping bands
   for (let i = 0; i < 5; i++) hh('wrap', loft([[.045 + i * .017, .083, .097], [.05 + i * .017, .087, .102], [.058 + i * .017, .087, .101], [.066 + i * .017, .082, .096]], { sub: 3 }), [0, 0, 0], [(i % 2 ? 1 : -1) * .07, 0, (i % 2 ? -1 : 1) * .09]);
   // hat
-  const hat = part(v('head').add(V(0, .1, -.01)), V(...(P.hat || [-.12, 1, .36])), lk), hr = r => .165 * Math.pow(1 - Math.min(1, r / .36), .82) + .012 * S(r * 11), edge = a => .355 + .008 * wob(a * 9) + .007 * wob(a * 31);
+  const hat = part(v('head').add(V(0, .1, -.01)), V(...(P.hat || [-.12, 1, .36])), lk), hr = r => .165 * Math.pow(1 - Math.min(1, r / .36), .82) + .012 * S(r * 11), 
+    // the brim is broken: a bite with ragged ends at angle BITE, and light in the cracks that run in from it
+    BITE = 2.95, WIDE = .34, gone = a => { const d = Math.abs(((a - BITE + 9.4248) % 6.2832) - 3.1416) / WIDE; return d < 1 ? (.125 + .03 * wob(a * 40)) * Math.pow(1 - d, .45) : 0; }, edge = a => .355 + .008 * wob(a * 9) + .007 * wob(a * 31) - gone(a);
   hat.updateMatrix = () => {};
   const HP = (a, r, up = 0) => V(S(a) * r * .94, hr(r) + up + .008 * S(a * 2 + 1) * r / .36, C(a) * r);
   add(hat, 'straw', sheet((u, q) => HP(u * 6.2832, Math.max(.004, q * edge(u * 6.2832))), 160, 30, .5)); add(hat, 'under', sheet((u, q) => HP(u * 6.2832, Math.max(.004, q * edge(u * 6.2832) * .99), -.016), 120, 14, .5));
-  for (let i = 0; i < 9; i++) { const r = .035 + i * .038, L = []; for (let k = 0; k <= 72; k++) L.push(HP(k / 72 * 6.2832, r, .0025)); add(hat, 'straw', tube(L, i === 8 ? .005 : .0026, 144, 5)); }
+  for (let i = 0; i < 9; i++) { const r = .035 + i * .038, L = []; let run = []; const lay = () => { if (run.length > 2) add(hat, 'straw', tube(run, i === 8 ? .005 : .0026, 144, 5)); run = []; }; for (let k = 0; k <= 144; k++) { const a = k / 144 * 6.2832; if (r > edge(a) + .012) lay(); else run.push(HP(a, r, .0025)); } lay(); }
+  for (const [da, r1, seed] of [[-.17, .17, 1], [.02, .045, 5], [.16, .2, 9]]) { const r0 = edge(BITE + da), L = []; for (let k = 0; k <= 5; k++) L.push([BITE + da * (1 + k * .3) + (k % 2 ? 1 : -1) * .16 * (k ? 1 : 0) * hash(k + seed), r0 + (r1 - r0) * k / 5]); for (const up of [.004, -.021]) for (let k = 0; k < L.length - 1; k++) add(hat, 'neon', tube([HP(...L[k], up), HP(...L[k + 1], up)], .0062 * (1 - k / L.length * .75), 2, 5)); }
   for (let i = 0; i < 64; i++) { const a = (i + hash(i) * .35) / 64 * 6.2832, L = []; for (let k = 0; k <= 6; k++) L.push(HP(a + (k / 6) * .05 * (hash(i + 9) - .5), .03 + k / 6 * (edge(a) - .03), .0018)); add(hat, 'straw', tube(L, .0016, 12, 4)); }
-  for (let i = 0; i < 70; i++) { const a = hash(i) * 6.2832, e = HP(a, .35), l = .012 + hash(i + 50) * .04, d = V(S(a + hash(i + 7) - .5), -.35 - hash(i + 3) * .6, C(a + hash(i + 7) - .5)).multiplyScalar(l); add(hat, 'straw', tube([e, e.clone().addScaledVector(d, .5), e.clone().add(d)], .0013, 4, 4)); }
+  for (let i = 0; i < 70; i++) { const a = hash(i) * 6.2832, e = HP(a, edge(a) - .005), l = .012 + hash(i + 50) * .04, d = V(S(a + hash(i + 7) - .5), -.35 - hash(i + 3) * .6, C(a + hash(i + 7) - .5)).multiplyScalar(l); add(hat, 'straw', tube([e, e.clone().addScaledVector(d, .5), e.clone().add(d)], .0013, 4, 4)); }
   add(hat, 'gold', loft([[.12, .062, .062], [.128, .064, .064], [.17, .02, .02], [.182, .01, .01]], { sub: 4 })); add(hat, 'red', cyl(.008, .012, .03, 10), [0, .19, 0]);
   // broken crest plate on the front of the hat
   const cr = [0, .108, .158]; add(hat, 'steel', blade([[-.03, .03], [-.012, .05], [0, .1], [.012, .05], [.03, .03], [.022, -.01], [0, -.035], [-.022, -.01]], .008), cr, [-.62, 0, 0]); add(hat, 'red', blade([[-.011, .014], [0, .03], [.011, .014], [0, -.014]], .016, .002), cr, [-.62, 0, 0]);

@@ -6,10 +6,17 @@ body { margin: 0; }
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M2 2 21 18 18 21Z' fill='%23fbf1e0' stroke='%2312060b' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='m23 15-8 8' stroke='%2312060b' stroke-width='6'/%3E%3Cpath d='m23 15-8 8' stroke='%23ffc02e' stroke-width='3'/%3E%3Cpath d='m20 20 9 9' stroke='%2312060b' stroke-width='7'/%3E%3Cpath d='m21 21 7 7' stroke='%23e01f2d' stroke-width='4'/%3E%3C/svg%3E") 2 2, auto; }
 #home > * { position: absolute; }
 .unseen { width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
-#wall, #quick { inset: 0; width: 100%; height: 100%; }
+#world { inset: 0; } #world > * { position: absolute; }
+#wall, #quick, #paper, .half > .wide { inset: -10px !important; width: calc(100% + 20px) !important; height: calc(100% + 20px) !important; }
+/* depth: page, samurai and the petals in front each move by a different amount when the pointer moves */
+#world, .half > :not(.man) { translate: calc(var(--mx, 0) * -7px) calc(var(--my, 0) * -5px); } #him, .half > .man { translate: calc(var(--mx, 0) * 6px) 0; } #near { translate: calc(var(--mx, 0) * 26px) calc(var(--my, 0) * 16px); }
+#near { inset: 0; pointer-events: none; transition: opacity .2s; } .busy #near { opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s .2s; } .busy #near i { animation-play-state: paused; } body:not(.moving) #near { display: none; } @media (max-aspect-ratio: 1/1) { #near { display: none; } }
+#near i { position: absolute; top: -8%; width: var(--z); height: calc(var(--z) * .62); border-radius: 80% 20% 80% 20%; border: 2px solid var(--ink); background: var(--leaf, #ffb06a); animation: fall var(--t) linear var(--d) infinite backwards; } @keyframes fall { from { transform: translate(0, 0) rotate(0) scaleY(1); } 50% { transform: translate(-9vw, 58svh) rotate(260deg) scaleY(.4); } to { transform: translate(-16vw, 118svh) rotate(520deg) scaleY(1); } }
+#near i:nth-child(1) { left: 31%; --z: 34px; --t: 9s; --d: -2s; } #near i:nth-child(2) { left: 40%; --z: 24px; --t: 12s; --d: -7s; } #near i:nth-child(3) { left: 16%; --z: 44px; --t: 8s; --d: -5s; } #near i:nth-child(4) { left: 25%; --z: 28px; --t: 11s; --d: -1s; } #near i:nth-child(5) { left: 9%; --z: 38px; --t: 10s; --d: -8s; }
+[data-world='1'] { --leaf: #ff1f3d; } [data-world='2'] { --leaf: #ff2fa8; } [data-world='3'] { --leaf: #e6ff2b; } [data-world='4'] { --leaf: #ffd35a; }
 #home:not(.busy) #quick, .busy :is(#wall, #paper, #pool) { visibility: hidden; } /* one light picture while things move, the sharp one at rest */
 #him { inset: 0; width: 100%; height: 100%; pointer-events: none; }
-#air, #paper, #pool { inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#air, #paper, #pool { inset: 0; width: 100%; height: 100%; pointer-events: none; } #pool { inset: 0 -10px; width: auto; }
 #pool { background: radial-gradient(ellipse 27vw 62svh at 22.5vw 58svh, rgb(14 3 24 / .95), rgb(14 3 24 / .6) 45%, transparent 100%); }
 #pages { inset: 0; pointer-events: none; transform-origin: 0 0; }
 

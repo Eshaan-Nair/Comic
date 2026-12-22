@@ -6,7 +6,7 @@ function finish(im, C = CROP, under) {
   const [, , W, H] = C, k = mk(W, H), x = k.getContext('2d', { willReadFrequently: true }), put = (c, dx = 0, dy = 0) => c.drawImage(im, ...C, dx, dy, W, H); if (under) under(x);
   const flat = (col, dx) => { const q = mk(W, H), y = q.getContext('2d'); put(y); y.globalCompositeOperation = 'source-in'; y.fillStyle = col; y.fillRect(0, 0, W, H); if (dx) { y.globalCompositeOperation = 'destination-out'; put(y, dx, Math.abs(dx) * .35); } return q; };
   const ink = flat(INK); x.globalAlpha = .6; x.drawImage(ink, -17, 15); x.globalAlpha = 1; for (let a = 0; a < 16; a++) x.drawImage(ink, Math.cos(a / 16 * 6.2832) * 7, Math.sin(a / 16 * 6.2832) * 7);
-  x.filter = 'saturate(1.25) contrast(1.05) brightness(1.1)'; put(x); x.filter = 'none'; x.globalCompositeOperation = 'source-atop'; x.drawImage(flat('#18f0ff', 10), 0, 0); x.drawImage(flat('#ff2fa8', -10), 0, 0); return k;
+  x.filter = 'saturate(1.25) contrast(1.05) brightness(1.1)'; put(x); x.filter = 'none'; x.globalCompositeOperation = 'source-atop'; x.drawImage(flat('#18f0ff', 10), 0, 0); x.drawImage(flat('#fff1d6', -10), 0, 0); return k;
 }
 const send = async (c, name, q = .86) => { const b = await new Promise(r => c.toBlob(r, 'image/webp', q)); return fetch('http://localhost:5181/him/' + name + '.webp', { method: 'POST', body: await b.arrayBuffer() }); };
 const cut = (c, w, h, sh) => { const k = mk(w, h), x = k.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, c.width, sh, 0, 0, w, h); return k; };

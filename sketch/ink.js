@@ -23,7 +23,7 @@ export class InkView {
         varying vec3 o;uniform vec3 c;uniform float id,wear;void main(){vec3 k=c;k*=.95+.1*n3(o*70.);
           if(wear>.5){float chip=smoothstep(.8,.82,n3(o*vec3(70.,190.,70.)+n3(o*26.)*4.))*smoothstep(.5,.62,n3(o*24.));k=mix(k,k*.52,chip);k=mix(k,vec3(.94,.88,.76),smoothstep(.87,.89,n3(o*vec3(240.,60.,240.)))*smoothstep(.55,.65,n3(o*20.+9.))*.8);}
           gl_FragColor=vec4(k,id);}` });
-      this.sets[k] = [new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide, emissive: k === 'glow' ? 0xffffff : 0 }), flat(col, soft || k === 'glow' ? 0 : 1), flat(sh, 0),
+      this.sets[k] = [new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide, emissive: k === 'glow' || k === 'neon' ? 0xffffff : 0 }), flat(col, soft || k === 'glow' || k === 'neon' ? 0 : 1), flat(sh, 0),
         new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexShader: vs, fragmentShader: 'varying vec3 n;varying float d;void main(){vec3 m=normalize(n);if(!gl_FrontFacing)m=-m;gl_FragColor=vec4(m*.5+.5,d);}' })];
     }
     this.glow = (Object.keys(MATS).indexOf('glow') + 1) / 20;
@@ -32,8 +32,8 @@ export class InkView {
     this.t = [0, 1, 2, 3].map(() => tgt(THREE.HalfFloatType)); this.t.forEach((t, i) => { if (i) t.texture.minFilter = t.texture.magFilter = THREE.NearestFilter; }); this.t.push(tgt(THREE.UnsignedByteType));
     this.oc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); this.q.frustumCulled = false; this.qs = new THREE.Scene(); this.qs.add(this.q);
     const U = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { value: v }]));
-    this.ink = new THREE.ShaderMaterial({ depthTest: false, blending: THREE.NoBlending, uniforms: U({ L: null, A: null, B: null, N: null, px: new THREE.Vector2(), s: 1, glow: this.glow }), vertexShader: quadV, fragmentShader: `
-      varying vec2 uv0;uniform sampler2D L,A,B,N;uniform vec2 px;uniform float s,glow;
+    this.ink = new THREE.ShaderMaterial({ depthTest: false, blending: THREE.NoBlending, uniforms: U({ L: null, A: null, B: null, N: null, px: new THREE.Vector2(), s: 1, glow: this.glow, neon: (Object.keys(MATS).indexOf('neon') + 1) / 20 }), vertexShader: quadV, fragmentShader: `
+      varying vec2 uv0;uniform sampler2D L,A,B,N;uniform vec2 px;uniform float s,glow,neon;
       float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
       float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
       // x: outline against depth or background, y: change of plane or material
@@ -64,6 +64,7 @@ export class InkView {
         o=mix(o,vec3(.62,.93,1.),(1.-step(.01,texture2D(A,u+vec2(-.85,.53)*px*s*(5.+7.*n2(p/60./s))).a))*.95);  // cold rim light down his back
           o=mix(o,vec3(1.,.42,.22),smoothstep(.7,.76,1.-m.z)*smoothstep(.4,.6,m.x)*(1.-lit)*.35*step(.01,abs(a.a-.65)));  // red bounce from the page
         if(abs(a.a-glow)<.01){gl_FragColor=vec4(1.,.86,.6,1.);return;}
+        if(abs(a.a-neon)<.01){gl_FragColor=vec4(vec3(.13,.93,1.),1.);return;}
         o=mix(o,ink,clamp(smoothstep(1.4,2.6,thick.x)+smoothstep(.8,1.7,fine.x+fine.y)*.92,0.,1.));
         o*=.965+.07*h(floor(p/s));o=mix(o,o*vec3(1.02,.97,.88)+.012,.6);
         gl_FragColor=vec4(o,1.);}` });

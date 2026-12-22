@@ -27,20 +27,20 @@ function kit(c, R) {
 /* About: daylight. Mountains torn out of coloured paper under a red sun */
 export function peaks() {
   const [k, c] = sheet(), R = rng(77), K = kit(c, R), sx = 1040, sy = 262;
-  c.fillStyle = '#f4dfb8'; c.fillRect(0, 0, W, H); K.rays(sx, sy, 240, 34, ['rgba(255,90,44,.34)']); dots(c, 'rgba(224,31,45,.85)', 11, (x, y) => ss(420, 1150, Math.hypot(x - sx, y - sy)) * .8, .3);
-  for (let i = 0; i < 26; i++) brush(c, R, R() * W - 200, R() * 400, 200 + R() * 420, 5 + R() * 20, ['#ff5a3c', '#fbf1e0', '#ffb84a'][i % 3], -.07, .55);
-  K.torn([[-30, -30], [430, -30], [380, 190], [250, 236], [-30, 262]], K.news(-.1)); K.torn([[1350, -30], [1640, -30], [1640, 250], [1400, 190]], K.flat(NEON.acid, 'rgba(150,170,0,.9)', -100, 420));
+  c.fillStyle = '#f4dfb8'; c.fillRect(0, 0, W, H); K.rays(sx, sy, 240, 34, ['rgba(255,72,56,.3)']); dots(c, 'rgba(224,31,45,.85)', 11, (x, y) => ss(420, 1150, Math.hypot(x - sx, y - sy)) * .8, .3);
+  for (let i = 0; i < 26; i++) brush(c, R, R() * W - 200, R() * 400, 200 + R() * 420, 5 + R() * 20, ['#ff5a3c', '#fbf1e0', '#ffe9c4'][i % 3], -.07, .55);
+  K.torn([[-30, -30], [430, -30], [380, 190], [250, 236], [-30, 262]], K.news(-.1)); K.torn([[1350, -30], [1640, -30], [1640, 250], [1400, 190]], K.flat('#ff1f3d', '#a80a2a', -100, 420));
   K.torn(Array.from({ length: 26 }, (_, i) => [sx + Math.cos(i / 26 * TAU) * 238, sy + Math.sin(i / 26 * TAU) * 238]), K.flat('#ff1f3d', '#7c0620', 170, 620, 12), 8);
-  for (let i = 0; i < 7; i++) brush(c, R, sx - 380 + R() * 200, sy + 60 + i * 20, 380 + R() * 260, 4 + i * 1.7, ['#f4dfb8', INK, '#ff8a3c'][i % 3], -.03);
+  for (let i = 0; i < 7; i++) brush(c, R, sx - 380 + R() * 200, sy + 60 + i * 20, 380 + R() * 260, 4 + i * 1.7, ['#f4dfb8', INK, '#ff5a4a'][i % 3], -.03);
   K.crow(690, 120, .8, -.12); K.crow(820, 205, .45, .1); K.crow(1230, 96, .6, .12);
   // [ridge, colour, dots, scratches]
   const range = (p, col, d, y0, sc) => { K.torn([...p, [W + 30, H + 40], [-30, H + 40]], c => { K.flat(col, d, y0, y0 + 420, 11)(c); p.forEach(([x, y], i) => { const q = p[i + 1]; if (q && q[1] > y) K.hatch(x, y + 10, (q[0] - x) * .7, (q[1] - y) * .8, 9, sc); }); }, 8); };
   range([[-30, 470], [90, 400], [250, 236], [330, 300], [420, 420], [560, 470], [700, 388], [800, 440], [930, 500], [1090, 420], [1260, 340], [1370, 400], [1500, 330], [1630, 420]], '#e3182f', '#8a0a34', 300, 'rgba(124,6,32,.9)');
   // the high peak keeps its snow
   K.torn([[164, 330], [250, 226], [342, 330], [312, 372], [286, 340], [256, 392], [226, 346], [196, 376]], K.flat(PAPER, 'rgba(18,6,11,.35)', 200, 640, 9), 4);
-  range([[-30, 560], [120, 486], [240, 540], [390, 500], [520, 590], [690, 520], [860, 596], [1010, 530], [1180, 480], [1330, 560], [1480, 500], [1630, 540]], '#5c0726', '#2c0418', 440, 'rgba(255,47,106,.75)');
+  range([[-30, 560], [120, 486], [240, 540], [390, 500], [520, 590], [690, 520], [860, 596], [1010, 530], [1180, 480], [1330, 560], [1480, 500], [1630, 540]], '#5c0726', '#2c0418', 440, 'rgba(255,60,70,.75)');
   range([[-30, 660], [160, 620], [340, 668], [560, 640], [800, 690], [1040, 640], [1260, 676], [1460, 630], [1630, 660]], INK, 0, 600, 'rgba(255,90,60,.8)');
-  K.tape(404, 112, 160, 1.35); K.tape(1396, 150, 150, 1.0); K.tape(742, 392, 130, -.5, 'rgba(24,240,255,.8)');
+  K.tape(404, 112, 160, 1.35); K.tape(1396, 150, 150, 1.0); K.tape(742, 392, 130, -.5, 'rgba(224,31,45,.85)');
   K.cut('第', 1392, 92, 92, INK, PAPER, -.09); K.cut('一', 1482, 108, 86, NEON.red, PAPER, .07); K.cut('歩', 1562, 88, 96, PAPER, INK, -.04);
   K.mark([[1330, 184], [1590, 168]], 8, INK); for (let i = 0; i < 6; i++) K.mark([[470 + i * 22, 60], [458 + i * 22, 128]], 5, NEON.red);
   splat(c, R, 560, 300, 300, 80, 'rgba(18,6,11,.85)'); K.grain(); return misprint(k, 5, [sx, 300, 260, sx, 300, 800]);
@@ -49,10 +49,10 @@ export function peaks() {
 /* Work: night. Rooftops cut out of black under a dotted moon */
 export function roofs() {
   const [k, c] = sheet(), R = rng(52), K = kit(c, R), sx = 1030, sy = 280;
-  c.fillStyle = grad(c, [0, 0], [0, 640], [0, '#1c0636'], [.4, '#5a0b5c'], [.75, '#c4123f'], [1, '#ff5a3c']); c.fillRect(0, 0, W, H);
-  for (let i = 0; i < 80; i++) brush(c, R, R() * W - 300, R() * 520, 240 + R() * 560, 6 + R() * 34, ['#2a0848', '#7a0f5c', '#d3123f', '#3f0b6b', '#ff2f6a'][i % 5], -.07 + R() * .03, .5);
-  K.rays(sx, sy, 250, 44, ['rgba(255,47,106,.2)', 'rgba(28,6,54,.3)']); dots(c, 'rgba(20,3,40,.8)', 11, (x, y) => ss(360, 1050, Math.hypot(x - sx, y - sy)) * .85, .25); K.sun(sx, sy, 226, '#ffe58a', '#ff4a5e');
-  for (let i = 0; i < 8; i++) brush(c, R, sx - 400 + R() * 220, sy + 50 + i * 20, 400 + R() * 260, 4 + i * 1.6, ['#5a0b5c', '#ff5a3c', '#c4123f'][i % 3], -.03);
+  c.fillStyle = grad(c, [0, 0], [0, 640], [0, '#0d0330'], [.4, '#3512a0'], [.75, '#7a2bff'], [1, '#d65bff']); c.fillRect(0, 0, W, H);
+  for (let i = 0; i < 80; i++) brush(c, R, R() * W - 300, R() * 520, 240 + R() * 560, 6 + R() * 34, ['#150548', '#3d14b8', '#7a2bff', '#240a78', '#a04bff'][i % 5], -.07 + R() * .03, .5);
+  K.rays(sx, sy, 250, 44, ['rgba(190,110,255,.24)', 'rgba(16,4,60,.34)']); dots(c, 'rgba(20,3,40,.8)', 11, (x, y) => ss(360, 1050, Math.hypot(x - sx, y - sy)) * .85, .25); K.sun(sx, sy, 226, '#fff0c8', '#9a3cff');
+  for (let i = 0; i < 8; i++) brush(c, R, sx - 400 + R() * 220, sy + 50 + i * 20, 400 + R() * 260, 4 + i * 1.6, ['#2a0a80', '#c46bff', '#5a1fff'][i % 3], -.03);
   // one building: a flat slab, a bright edge towards the moon, lit windows, something on the roof
   const tower = (x, w, top, col, lit, big, seed) => {
     const Q = rng(seed * 7919 + 13), m = x + w / 2 < sx ? 1 : -1; c.fillStyle = col; c.strokeStyle = INK; c.lineWidth = big ? 5 : 3; c.lineJoin = 'round'; Q(); const kind = Math.floor(Q() * 5);
@@ -60,39 +60,39 @@ export function roofs() {
     if (kind === 1) { c.fillStyle = INK; c.fillRect(x + w * .3, top - w * .36, w * .4, w * .28); c.beginPath(); c.moveTo(x + w * .26, top - w * .36); c.lineTo(x + w * .5, top - w * .5); c.lineTo(x + w * .74, top - w * .36); c.fill(); for (const q of [.32, .48, .64]) c.fillRect(x + w * q, top - w * .1, 4, w * .1); c.fillStyle = col; }
     if (kind === 2) { c.fillStyle = INK; c.fillRect(x + w * .5, top - w * .9, 4, w * .9); for (let i = 0; i < 4; i++) c.fillRect(x + w * .5 - 14 + i * 3, top - w * (.85 - i * .16), 32 - i * 6, 4); c.fillStyle = col; }
     if (kind === 3) { c.fillRect(x + w * .15, top - 26, w * .45, 30); c.strokeRect(x + w * .15, top - 26, w * .45, 30); }
-    c.fillRect(x, top, w, H - top + 20); c.strokeRect(x, top, w, H - top + 20); c.fillStyle = big ? NEON.pink : '#ff5a3c'; c.fillRect(m > 0 ? x + w - (big ? 9 : 5) : x + 2, top + 3, big ? 6 : 3, H);
-    const g = big ? 34 : 19, a = big ? 18 : 9, b = big ? 21 : 10; for (let X = x + g * .55; X < x + w - g * .8; X += g) for (let Y = top + g * .7; Y < H; Y += g * 1.15) { const r = Q(); if (r < lit) { c.fillStyle = r < lit * .72 ? '#ffd35a' : r < lit * .86 ? NEON.acid : '#ff8a3c'; c.fillRect(X, Y, a, b); c.fillStyle = INK; c.fillRect(X + a / 2 - 1, Y, 2, b); if (big) c.fillRect(X, Y + b * .45, a, 2); } else if (r > .82) { c.fillStyle = 'rgba(18,6,11,.4)'; c.fillRect(X, Y, a, b); } }
+    c.fillRect(x, top, w, H - top + 20); c.strokeRect(x, top, w, H - top + 20); c.fillStyle = big ? NEON.pink : '#c46bff'; c.fillRect(m > 0 ? x + w - (big ? 9 : 5) : x + 2, top + 3, big ? 6 : 3, H);
+    const g = big ? 34 : 19, a = big ? 18 : 9, b = big ? 21 : 10; for (let X = x + g * .55; X < x + w - g * .8; X += g) for (let Y = top + g * .7; Y < H; Y += g * 1.15) { const r = Q(); if (r < lit) { c.fillStyle = r < lit * .72 ? '#ffd35a' : r < lit * .86 ? '#fff0c8' : '#ff7ad0'; c.fillRect(X, Y, a, b); c.fillStyle = INK; c.fillRect(X + a / 2 - 1, Y, 2, b); if (big) c.fillRect(X, Y + b * .45, a, 2); } else if (r > .82) { c.fillStyle = 'rgba(18,6,11,.4)'; c.fillRect(X, Y, a, b); } }
   };
   const row = (base, lo, hi, w0, w1, col, lit, dip, s) => { let x = -40, j = 0; while (x < W + 20) { const w = lerp(w0, w1, R()), near = 1 - ss(120, 480, Math.abs(x + w / 2 - sx)); tower(x, w, base - lerp(lo, hi, R()) * (1 - near * dip), col, lit, false, s + j++ * 17); x += w + R() * 6; } };
-  row(690, 150, 330, 54, 110, '#8a0f4a', .3, .45, 11); row(730, 120, 330, 70, 140, '#3d0a3c', .34, .6, 900);
-  for (const [x, w, y, s] of [[-40, 170, 120, 5], [135, 150, 250, 78], [290, 170, 400, 31], [1330, 150, 330, 402], [1476, 170, 150, 66], [470, 190, 560, 88], [1150, 185, 520, 91]]) tower(x, w, y, '#16040f', .3, true, s);
+  row(690, 150, 330, 54, 110, '#4a1cc0', .3, .45, 11); row(730, 120, 330, 70, 140, '#1e0a5c', .34, .6, 900);
+  for (const [x, w, y, s] of [[-40, 170, 120, 5], [135, 150, 250, 78], [290, 170, 400, 31], [1330, 150, 330, 402], [1476, 170, 150, 66], [470, 190, 560, 88], [1150, 185, 520, 91]]) tower(x, w, y, '#0a0418', .3, true, s);
   // signs, printed flat
   const sign = (x, y, w, t, bg, fg, a = 0) => { const z = w * .86, h = t.length * z + w * .3; c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = INK; c.fillRect(-9, -5, w + 14, h + 14); c.fillStyle = bg; c.fillRect(0, 0, w, h); c.fillStyle = fg; c.font = z * .84 + 'px ' + FACE; c.textAlign = 'center'; c.textBaseline = 'middle'; [...t].forEach((q, i) => c.fillText(q, w / 2, w * .16 + z * (i + .5))); c.restore(); };
-  sign(300, 250, 84, '居酒屋', NEON.red, PAPER, -.02); sign(1290, 190, 86, '侍通り', NEON.acid, INK, .02); sign(596, 420, 60, '夜市', PAPER, INK, -.03);
+  sign(300, 250, 84, '居酒屋', NEON.red, PAPER, -.02); sign(1290, 190, 86, '侍通り', '#ffd35a', INK, .02); sign(596, 420, 60, '夜市', PAPER, INK, -.03);
   // wires with crows sitting on them
   c.strokeStyle = INK; for (const [y0, y1, d, w] of [[150, 96, 90, 4], [172, 128, 96, 3], [300, 236, 70, 4]]) { c.lineWidth = w; c.beginPath(); c.moveTo(-10, y0); c.quadraticCurveTo(W / 2, (y0 + y1) / 2 + d * 2, W + 10, y1); c.stroke(); }
   K.crow(720, 84, .75, -.15); K.crow(880, 150, .42, .1); K.crow(1210, 88, .55, .15); K.crow(560, 170, .35, 0);
   for (const [x, y] of [[830, 262], [892, 263], [1160, 246]]) { c.fillStyle = INK; c.beginPath(); c.ellipse(x, y - 13, 9, 14, .25, 0, TAU); c.fill(); c.beginPath(); c.arc(x + 6, y - 27, 7, 0, TAU); c.fill(); c.fillRect(x + 10, y - 29, 11, 4); c.fillRect(x - 15, y - 5, 12, 5); }
   // paper torn away along the bottom and in one corner
-  K.torn([[-30, 700], [260, 716], [560, 694], [900, 722], [1200, 700], [1640, 716], [1640, 800], [-30, 800]], K.flat(NEON.red, '#7c0620', 640, 800, 10)); K.torn([[-30, -30], [330, -30], [250, 66], [-30, 92]], K.news(-.1)); K.torn([[1430, -30], [1640, -30], [1640, 118], [1510, 88]], K.flat(NEON.acid, 'rgba(150,170,0,.9)', -60, 260));
-  K.tape(300, 40, 150, -.7); K.tape(1470, 60, 140, .7); K.tape(1010, 712, 150, .06, 'rgba(24,240,255,.8)'); K.mark([[1268, 560], [1420, 480]], 8, NEON.cyan); K.mark([[1262, 580], [1414, 500]], 6, NEON.cyan);
+  K.torn([[-30, 700], [260, 716], [560, 694], [900, 722], [1200, 700], [1640, 716], [1640, 800], [-30, 800]], K.flat(NEON.red, '#7c0620', 640, 800, 10)); K.torn([[-30, -30], [330, -30], [250, 66], [-30, 92]], K.news(-.1)); K.torn([[1430, -30], [1640, -30], [1640, 118], [1510, 88]], K.flat('#7a2bff', '#2a0a80', -60, 260));
+  K.tape(300, 40, 150, -.7); K.tape(1470, 60, 140, .7); K.tape(1010, 712, 150, .06, 'rgba(251,241,190,.8)'); K.mark([[1268, 560], [1420, 480]], 8, NEON.pink); K.mark([[1262, 580], [1414, 500]], 6, NEON.pink);
   splat(c, R, 1000, 420, 460, 100, 'rgba(255,220,150,.75)'); K.grain(); return misprint(k, 5, [sx, 300, 260, sx, 300, 800]);
 }
 
 /* Contact: sunset. Black gates, one inside the other, on the steps to the sun */
 export function shrine() {
   const [k, c] = sheet(), R = rng(19), K = kit(c, R), sx = 1024, sy = 372;
-  c.fillStyle = grad(c, [0, 0], [0, H], [0, '#d3122f'], [.35, '#ff3a2e'], [.7, '#ff8a2e'], [1, '#ffb84a']); c.fillRect(0, 0, W, H); K.rays(sx, sy, 200, 30, ['#ffb13a', '#ff5a2c']);
-  for (let i = 0; i < 44; i++) brush(c, R, R() * W - 300, R() * 520, 240 + R() * 520, 5 + R() * 24, ['#d3122f', '#ff5a3c', '#ffb84a', '#a80a2a'][i % 4], -.05, .45);
-  dots(c, 'rgba(138,10,52,.85)', 12, (x, y) => ss(330, 1000, Math.hypot(x - sx, y - sy)) * .9, .3); K.sun(sx, sy, 214, '#fff0c2', '#ff6a2c', .05);
+  c.fillStyle = grad(c, [0, 0], [0, H], [0, '#f08a00'], [.35, '#ffab12'], [.7, '#ffcb3d'], [1, '#ffe58a']); c.fillRect(0, 0, W, H); K.rays(sx, sy, 200, 30, ['#ffd94f', '#ffa61a']);
+  for (let i = 0; i < 44; i++) brush(c, R, R() * W - 300, R() * 520, 240 + R() * 520, 5 + R() * 24, ['#ffb21f', '#ffd45a', '#fff0b8', '#ef8a00'][i % 4], -.05, .45);
+  dots(c, 'rgba(190,84,0,.8)', 12, (x, y) => ss(330, 1000, Math.hypot(x - sx, y - sy)) * .9, .3); K.sun(sx, sy, 214, '#fffbe6', '#ffb000', .05);
   K.crow(700, 150, .8, -.15); K.crow(620, 236, .42, .1); K.crow(1330, 128, .6, .15); K.crow(1130, 236, .36, 0);
   // cedars on both sides, cut with scissors
   const cedar = (x, y, h, col) => { const w = h * .24, p = [[x, y - h]]; for (let i = 1; i <= 6; i++) { p.push([x + w * i / 6 * (1 + (R() - .5) * .2), y - h * (1 - i / 6.2)]); if (i < 6) p.push([x + w * i / 6 * .5, y - h * (1 - i / 6.2) - h * .02]); } for (let i = 6; i >= 1; i--) { if (i < 6) p.push([x - w * i / 6 * .5, y - h * (1 - i / 6.2) - h * .02]); p.push([x - w * i / 6 * (1 + (R() - .5) * .2), y - h * (1 - i / 6.2)]); } poly(c, p); c.fillStyle = col; c.fill(); c.strokeStyle = INK; c.lineWidth = 3; c.stroke(); };
-  for (let i = 0; i < 15; i++) { const x = i * 116 + R() * 40 - 10; if (Math.abs(x - sx) > 230) cedar(x, 640, 210 + R() * 130, '#8a0a34'); }
-  for (let i = 0; i < 13; i++) { const x = i * 136 + R() * 50 - 30; if (Math.abs(x - sx) > 330) cedar(x, 720, 250 + R() * 190, '#3a0620'); }
+  for (let i = 0; i < 15; i++) { const x = i * 116 + R() * 40 - 10; if (Math.abs(x - sx) > 230) cedar(x, 640, 210 + R() * 130, '#a85406'); }
+  for (let i = 0; i < 13; i++) { const x = i * 136 + R() * 50 - 30; if (Math.abs(x - sx) > 330) cedar(x, 720, 250 + R() * 190, '#3a1a06'); }
   // ground and steps
-  poly(c, [[-20, 640], [300, 600], [700, 588], [1350, 588], [1620, 610], [1620, 800], [-20, 800]]); c.fillStyle = '#1d0412'; c.fill(); K.hatch(20, 620, 620, 60, 40, 'rgba(255,90,60,.6)'); K.hatch(1360, 620, 220, 60, 16, 'rgba(255,90,60,.6)');
-  for (let i = 0; i < 9; i++) { const u = i / 9, v = (i + 1) / 9, y = lerp(548, 780, Math.pow(u, 1.5)), y2 = lerp(548, 780, Math.pow(v, 1.5)), a = lerp(92, 520, Math.pow(u, 1.4)); c.fillStyle = i % 2 ? '#ff5a3c' : '#ffb84a'; c.fillRect(sx - a, y, a * 2, (y2 - y) * .45); c.fillStyle = '#5c0726'; c.fillRect(sx - a, y + (y2 - y) * .45, a * 2, (y2 - y) * .6); c.strokeStyle = INK; c.lineWidth = 2 + u * 3; c.strokeRect(sx - a, y, a * 2, y2 - y); }
+  poly(c, [[-20, 640], [300, 600], [700, 588], [1350, 588], [1620, 610], [1620, 800], [-20, 800]]); c.fillStyle = '#1c0d04'; c.fill(); K.hatch(20, 620, 620, 60, 40, 'rgba(255,190,60,.6)'); K.hatch(1360, 620, 220, 60, 16, 'rgba(255,190,60,.6)');
+  for (let i = 0; i < 9; i++) { const u = i / 9, v = (i + 1) / 9, y = lerp(548, 780, Math.pow(u, 1.5)), y2 = lerp(548, 780, Math.pow(v, 1.5)), a = lerp(92, 520, Math.pow(u, 1.4)); c.fillStyle = i % 2 ? '#ffb21f' : '#ffe08a'; c.fillRect(sx - a, y, a * 2, (y2 - y) * .45); c.fillStyle = '#7a3a06'; c.fillRect(sx - a, y + (y2 - y) * .45, a * 2, (y2 - y) * .6); c.strokeStyle = INK; c.lineWidth = 2 + u * 3; c.strokeRect(sx - a, y, a * 2, y2 - y); }
   // a gate: x middle, y ground, s size
   const gate = (x, y, s, col, edge, rope) => {
     const p = (a, b) => [x + a * s, y - b * s], fill = (P, q = col) => { poly(c, P.map(v => p(...v))); c.fillStyle = q; c.fill(); c.strokeStyle = INK; c.lineWidth = 5 * Math.sqrt(s); c.lineJoin = 'round'; c.stroke(); };
@@ -101,9 +101,9 @@ export function shrine() {
     c.beginPath(); c.moveTo(...p(-352, 566)); c.quadraticCurveTo(...p(0, 510), ...p(352, 566)); c.lineTo(...p(326, 500)); c.quadraticCurveTo(...p(0, 456), ...p(-326, 500)); c.closePath(); c.fillStyle = INK; c.fill(); c.beginPath(); c.moveTo(...p(-322, 498)); c.quadraticCurveTo(...p(0, 456), ...p(322, 498)); c.lineTo(...p(310, 470)); c.quadraticCurveTo(...p(0, 430), ...p(-310, 470)); c.closePath(); c.fillStyle = col; c.fill(); c.lineWidth = 4 * Math.sqrt(s); c.strokeStyle = INK; c.stroke();
     if (rope) { c.strokeStyle = PAPER; c.lineWidth = 11 * s; c.lineCap = 'round'; c.beginPath(); c.moveTo(...p(-214, 350)); c.quadraticCurveTo(...p(0, 262), ...p(214, 350)); c.stroke(); for (const u of [-.6, -.2, .2, .6]) { const X = u * 200, Y = 350 - 44 * (1 - u * u) - 4; poly(c, [[X, Y], [X + 26, Y - 24], [X + 8, Y - 28], [X + 30, Y - 56], [X + 10, Y - 60], [X + 20, Y - 92], [X - 14, Y - 54], [X + 6, Y - 48], [X - 18, Y - 22], [X, Y - 16]].map(v => p(...v))); c.fillStyle = PAPER; c.fill(); c.strokeStyle = INK; c.lineWidth = 2.5; c.stroke(); } }
   };
-  gate(sx, 562, .44, '#d3122f', '#ff8a3c'); gate(sx, 622, .74, '#a80a2a', '#ff5a3c'); gate(sx, 748, 1.28, '#2c0418', NEON.pink, true);
+  gate(sx, 562, .44, '#e01f2d', '#ffd35a'); gate(sx, 622, .74, '#c01226', '#ffc02e'); gate(sx, 748, 1.28, '#24060c', '#ffb21f', true);
   // torn paper in the corners
-  K.torn([[-30, -30], [370, -30], [300, 84], [150, 132], [-30, 168]], K.news(-.12)); K.torn([[-30, 700], [180, 676], [430, 716], [560, 800], [-30, 800]], K.flat(NEON.acid, 'rgba(150,170,0,.9)', 560, 900)); K.torn([[1500, -30], [1640, -30], [1640, 260], [1560, 190]], K.flat(INK, '#4a0626', -100, 300)); K.torn([[1430, 800], [1500, 690], [1640, 640], [1640, 800]], K.flat(PAPER, '#ff1f3d', 520, 860));
-  K.tape(330, 34, 150, -.75); K.tape(1546, 172, 140, 1.2); K.tape(470, 730, 150, .5, 'rgba(24,240,255,.8)'); K.cut('最', 1470, 566, 92, NEON.red, PAPER, -.1); K.cut('後', 1560, 584, 98, INK, NEON.acid, .07);
+  K.torn([[-30, -30], [370, -30], [300, 84], [150, 132], [-30, 168]], K.news(-.12)); K.torn([[-30, 700], [180, 676], [430, 716], [560, 800], [-30, 800]], K.flat(NEON.red, '#7c0620', 560, 900)); K.torn([[1500, -30], [1640, -30], [1640, 260], [1560, 190]], K.flat(INK, '#5a2a04', -100, 300)); K.torn([[1430, 800], [1500, 690], [1640, 640], [1640, 800]], K.flat(PAPER, '#ff1f3d', 520, 860));
+  K.tape(330, 34, 150, -.75); K.tape(1546, 172, 140, 1.2); K.tape(470, 730, 150, .5, 'rgba(251,241,190,.85)'); K.cut('最', 1470, 566, 92, NEON.red, PAPER, -.1); K.cut('後', 1560, 584, 98, INK, '#ffd35a', .07);
   K.mark([[60, 196], [300, 142]], 8, NEON.red); K.mark([[74, 214], [290, 164]], 6, NEON.red); splat(c, R, 1000, 420, 460, 110, 'rgba(255,240,194,.85)'); K.grain(); return misprint(k, 5, [sx, 340, 260, sx, 340, 800]);
 }
